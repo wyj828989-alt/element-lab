@@ -1,0 +1,2114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ELEMENT LAB 3차시</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=JetBrains+Mono:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky lab nav bar → one narrow column of "lab sheets", each section a numbered mission card */
+:root{
+  --bg:#eef3f6; --surface:#ffffff; --surface-2:#f5f8fa; --ink:#132339; --muted:#56657a; --line:#d4dde6;
+  --accent:#0d8486; --accent-ink:#ffffff; --accent-soft:#dff2f1; --navy:#16304f; --navy-ink:#ffffff;
+  --signal:#c98a00; --signal-soft:#fff3d6; --ok:#1f8a4c; --ok-soft:#e1f4e8; --bad:#c23b3b; --bad-soft:#fbe6e6;
+  --tile:#16304f; --tile-ink:#ffffff; --shadow:0 1px 2px rgba(19,35,57,.06),0 6px 18px rgba(19,35,57,.06);
+  --k-metal:#dfe9f7; --k-nonmetal:#d8f0df; --k-metalloid:#fae8c2;
+  --paper:#ffffff; --paper-ink:#1b2430; --paper-line:#c9d3dc; --paper-accent:#0d6f71;
+  --f-display:"Do Hyeon","IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",sans-serif;
+  --f-body:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Consolas",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1420; --surface:#132033; --surface-2:#0f1a2a; --ink:#e4ecf4; --muted:#9aabbf; --line:#28394f;
+  --accent:#3cc2c0; --accent-ink:#06201f; --accent-soft:#123a3c; --navy:#1c3a5e; --navy-ink:#ffffff;
+  --signal:#f0b93a; --signal-soft:#3a2f12; --ok:#4cc27d; --ok-soft:#163323; --bad:#ef6b6b; --bad-soft:#3a1a1c;
+  --tile:#2a4d78; --tile-ink:#ffffff; --k-metal:#17283f; --k-nonmetal:#15302a; --k-metalloid:#33291a; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c1420; --surface:#132033; --surface-2:#0f1a2a; --ink:#e4ecf4; --muted:#9aabbf; --line:#28394f;
+  --accent:#3cc2c0; --accent-ink:#06201f; --accent-soft:#123a3c; --navy:#1c3a5e; --navy-ink:#ffffff;
+  --signal:#f0b93a; --signal-soft:#3a2f12; --ok:#4cc27d; --ok-soft:#163323; --bad:#ef6b6b; --bad-soft:#3a1a1c;
+  --tile:#2a4d78; --tile-ink:#ffffff; --k-metal:#17283f; --k-nonmetal:#15302a; --k-metalloid:#33291a; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--navy)}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;line-height:1.25}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--navy);color:var(--navy-ink);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.topbar-in{max-width:1080px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:8px 6px;display:flex;gap:10px;align-items:center}
+.brand{font-family:var(--f-display);font-size:20px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.brand .sym{font-family:var(--f-mono);font-size:13px;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:1px 5px}
+.navlist{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1;min-width:0}
+.navlist button{flex:none;border:0;background:rgba(255,255,255,.08);color:var(--navy-ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px;white-space:nowrap}
+.navlist button:hover{background:rgba(255,255,255,.18)}
+.navlist button.done::after{content:" ✓";color:#7fe0b0;font-weight:700}
+.navlist button.current{background:var(--accent);color:var(--accent-ink)}
+.progress{height:4px;background:rgba(255,255,255,.12)}
+.progress i{display:block;height:100%;width:0;background:var(--signal);transition:width .4s}
+.netbadge{font-size:12px;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.12);white-space:nowrap}
+.netbadge.off{background:var(--signal);color:#1d1400}
+
+/* page */
+main{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 120px;display:flex;flex-direction:column;gap:22px}
+.hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding-block:8px}
+.hero h1{font-size:clamp(28px,4.4vw,42px);color:var(--ink)}
+.hero p{margin:4px 0 0;color:var(--muted)}
+.hero .kicker{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.tiles{display:flex;gap:8px}
+.tile{width:68px;height:76px;border-radius:8px;background:var(--tile);color:var(--tile-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-family:var(--f-mono)}
+.tile b{font-size:28px;line-height:1}
+.tile small{font-size:11px;font-family:var(--f-body);opacity:.85}
+.tile em{position:absolute;top:4px;left:6px;font-style:normal;font-size:11px;opacity:.8}
+
+section.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);scroll-margin-top:90px;position:relative}
+.sheet-h{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sheet-h .no{font-family:var(--f-mono);font-size:13px;font-weight:600;background:var(--navy);color:var(--navy-ink);border-radius:6px;padding:3px 8px}
+.sheet-h h2{font-size:25px;flex:1;min-width:200px}
+.pill{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;font-weight:600}
+.pill.done{background:var(--ok-soft);color:var(--ok)}
+.sheet-b{padding:18px 20px 22px;display:flex;flex-direction:column;gap:18px}
+.lead{margin:0;color:var(--muted)}
+.lead b{color:var(--ink)}
+.locked .sheet-b{opacity:.38;pointer-events:none;filter:saturate(.4)}
+.lockmsg{display:none}
+.locked .lockmsg{display:block;position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--navy);color:var(--navy-ink);padding:8px 16px;border-radius:999px;font-size:15px;z-index:2;white-space:nowrap}
+
+.q{display:flex;flex-direction:column;gap:10px}
+.q > .qt{font-weight:600}
+.qt .n{font-family:var(--f-mono);color:var(--accent);margin-right:6px}
+.box{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:500}
+input[type=text],input[type=number],input[type=password],select,textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;font-size:17px;width:100%}
+textarea{min-height:76px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.grid{display:grid;gap:12px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.btn{border:0;border-radius:9px;padding:10px 18px;min-height:44px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);font-size:16px}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.navy{background:var(--navy);color:var(--navy-ink)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{font-size:15px;border-radius:8px;padding:8px 12px;display:none}
+.fb.ok{display:block;background:var(--ok-soft);color:var(--ok)}
+.fb.bad{display:block;background:var(--bad-soft);color:var(--bad)}
+.fb.hint{display:block;background:var(--signal-soft);color:var(--ink)}
+.tries{font-size:13px;color:var(--muted)}
+
+/* dnd */
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:10px;background:var(--surface-2)}
+.bank:empty::before{content:"카드를 모두 옮겼어요";color:var(--muted);font-size:14px;align-self:center}
+.card{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--surface);border:1.5px solid var(--navy);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:16px;font-weight:600;min-height:40px;display:inline-flex;align-items:center;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.card.sel{outline:3px solid var(--signal);outline-offset:1px}
+.card.dragging{opacity:.3}
+.card.wrongc{border-color:var(--bad);background:var(--bad-soft)}
+.drag-ghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:120px;min-height:46px;border:2px dashed var(--accent);border-radius:9px;padding:3px;vertical-align:middle;background:var(--accent-soft);margin:2px 2px}
+.slot.hover,.bin.hover{background:var(--signal-soft);border-color:var(--signal)}
+.slot.wrong,.bin.wrong{border-color:var(--bad);animation:shake .4s}
+.slot.right{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.slot .card{margin:0}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.locked-dnd .card{cursor:default}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bin{border:2px dashed var(--accent);border-radius:12px;min-height:150px;padding:10px;background:var(--accent-soft);display:flex;flex-direction:column;gap:8px}
+.bin h4{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px}
+.bin .in{display:flex;flex-wrap:wrap;gap:8px}
+.bin.right{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.sentence{line-height:2.6}
+
+/* roadmap */
+.roadmap{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.rm{flex:none;width:168px;height:170px;perspective:800px;scroll-snap-align:start;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+.rm .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.rm.flip .in{transform:rotateY(180deg)}
+.rm .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--line);background:var(--surface)}
+.rm .back{transform:rotateY(180deg);background:var(--navy);color:var(--navy-ink);border-color:var(--navy);font-size:14px;line-height:1.45}
+.rm .st{font-family:var(--f-mono);font-weight:600;color:var(--accent);font-size:14px}
+.rm .nm{font-family:var(--f-display);font-size:19px;line-height:1.2}
+.rm .tap{margin-top:auto;font-size:12px;color:var(--muted)}
+.rm.today .front{border-color:var(--signal);background:var(--signal-soft)}
+.today-badge{align-self:flex-start;font-family:var(--f-mono);font-size:11px;font-weight:600;background:var(--signal);color:#1d1400;border-radius:4px;padding:1px 6px}
+.matchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.matchgrid .mrow{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:9px;padding:6px 8px;border:1px solid var(--line)}
+.matchgrid .mrow b{font-family:var(--f-mono);font-size:14px;width:56px;flex:none}
+.matchgrid .slot{flex:1;min-width:0}
+
+.brief{background:var(--navy);color:var(--navy-ink);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden}
+.brief .stamp{position:absolute;right:14px;top:12px;border:2px solid #ff8a8a;color:#ff8a8a;font-family:var(--f-mono);font-weight:600;padding:2px 8px;transform:rotate(6deg);font-size:13px;letter-spacing:.1em}
+.brief h3{font-size:24px;margin-bottom:8px;color:var(--navy-ink)}
+.brief p{margin:0;max-width:62ch}
+
+/* choice cards */
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.choice{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.choice:hover{border-color:var(--accent)}
+.choice.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent) inset}
+.choice .ic{width:36px;height:36px;color:var(--accent)}
+.choice b{font-size:17px}
+.choice span{font-size:14px;color:var(--muted);line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;text-align:left;cursor:pointer;min-height:44px}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opts.inline{flex-direction:row;flex-wrap:wrap}
+
+.defn{background:var(--signal-soft);border-radius:12px;padding:14px 18px;font-size:19px;line-height:1.7;font-weight:500}
+.defn input{display:inline-block;width:min(320px,100%);margin:4px 0}
+
+/* roles */
+.roles{width:100%;border-collapse:collapse}
+.roles th,.roles td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+.roles th{font-size:14px;color:var(--muted);font-weight:600}
+.roles td.r{font-weight:700;white-space:nowrap}
+.roles input[type=radio]{width:22px;height:22px;accent-color:var(--accent)}
+.tablewrap{overflow-x:auto}
+
+/* canvas */
+.logo-wrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}
+.canvas-box{border:2px solid var(--line);border-radius:12px;background:#ffffff;overflow:hidden;touch-action:none;aspect-ratio:8/5;max-width:100%}
+.canvas-box canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.tools{display:flex;flex-direction:column;gap:10px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--ink)}
+.sizes{display:flex;gap:6px}
+.sizes button{flex:1}
+.toolbtn.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.symgrid{display:flex;flex-wrap:wrap;gap:5px}
+.symgrid button{font-family:var(--f-mono);font-weight:600;width:42px;height:40px;border-radius:6px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.symgrid button.on{background:var(--tile);color:var(--tile-ink);border-color:var(--tile)}
+
+/* svg apparatus */
+.app svg{width:100%;height:auto;max-width:720px;display:block;margin:0 auto}
+.app svg text{font-family:var(--f-body);font-size:15px;fill:var(--ink);font-weight:600}
+.summary{border-left:5px solid var(--accent);background:var(--surface-2);padding:12px 16px;border-radius:0 10px 10px 0}
+.summary b{font-family:var(--f-display);font-weight:400;font-size:18px;display:block;margin-bottom:2px}
+.chain{display:flex;flex-direction:column;gap:6px}
+.chain .crow{display:flex;align-items:center;gap:8px}
+.chain .crow b{font-family:var(--f-mono);color:var(--accent);width:22px}
+.chain .slot{flex:1;justify-content:flex-start}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{font-size:14px;border-radius:999px;padding:2px 10px;background:var(--surface-2);border:1px solid var(--line)}
+.kw span.hit{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+
+/* R&D table + periodic */
+.rd{width:100%;border-collapse:collapse;min-width:720px}
+.rd th,.rd td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left;font-size:15px}
+.rd th{background:var(--navy);color:var(--navy-ink);font-weight:600}
+.rd tr.ex td{color:var(--muted);background:var(--surface-2)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;min-height:30px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600;border:0;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));grid-template-rows:auto repeat(7,auto) 10px auto auto;gap:3px;min-width:860px}
+.el{border:1.5px solid var(--line);background:var(--surface);border-radius:5px;padding:2px 1px 3px;text-align:center;cursor:pointer;line-height:1.1;min-height:46px;min-width:0;overflow:hidden}
+.el.k-metal{background:var(--k-metal)}
+.el.k-nonmetal{background:var(--k-nonmetal)}
+.el.k-metalloid{background:var(--k-metalloid)}
+.el em{display:block;font-style:normal;font-size:10px;color:var(--muted);font-family:var(--f-mono)}
+.el b{font-family:var(--f-mono);font-size:16px}
+.el small{display:block;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.el.on{background:var(--tile);border-color:var(--tile);box-shadow:0 0 0 2px var(--signal)}
+.el.on b,.el.on em,.el.on small{color:var(--tile-ink)}
+.fslot{border:1.5px dashed var(--line);border-radius:5px;font-family:var(--f-mono);font-size:10px;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center}
+.flabel{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line);display:inline-block}
+.glabel{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center;align-self:end}
+
+/* report */
+.report-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:12px}
+#report{width:794px;margin:0 auto;background:var(--paper);color:var(--paper-ink);padding:40px 46px;font-size:13.5px;line-height:1.6;font-family:var(--f-body)}
+#report h3{font-family:var(--f-display);font-size:26px;color:var(--paper-accent);margin:0}
+#report h4{font-size:15px;margin:16px 0 6px;color:var(--paper-accent);border-bottom:1.5px solid var(--paper-accent);padding-bottom:2px}
+#report table{width:100%;border-collapse:collapse;margin:4px 0}
+#report td,#report th{border:1px solid var(--paper-line);padding:5px 7px;vertical-align:top;text-align:left}
+#report th{background:#eef4f6;width:150px;font-weight:600}
+#report .meta{display:flex;justify-content:space-between;border-bottom:2px solid var(--paper-ink);padding-bottom:8px;margin-bottom:6px}
+#report img.logo{max-width:220px;border:1px solid var(--paper-line);border-radius:6px}
+#report .ok{color:#1f7a44;font-weight:600}
+#report .no{color:#b03030;font-weight:600}
+.exports{display:flex;gap:10px;flex-wrap:wrap}
+@media print{@page{size:A4;margin:10mm}body{background:#fff}body::before,.topbar,.hero,#storageWarn,.savebadge,.modal,main>section:not(#sec-out),#sec-out>.sheet-h,#sec-out .lead,#sec-out .exports,#sec-out .fb,.teacher-link{display:none!important}main,#sec-out .sheet-b{padding:0}#sec-out{border:0;box-shadow:none;background:none}.report-scroll{border:0;padding:0;overflow:visible;background:none}#report{width:100%;padding:0}#report tr{break-inside:avoid}#report h4{break-after:avoid}}
+.note{font-size:14px;color:var(--muted)}
+
+.savebadge{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--navy-ink);font-size:13px;border-radius:999px;padding:6px 14px;z-index:40;box-shadow:var(--shadow)}
+.modal{position:fixed;inset:0;background:rgba(10,18,30,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:var(--surface);color:var(--ink);border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.modal-card img{max-width:100%;border:1px solid var(--line)}
+.teacher-link{text-align:center;font-size:13px}
+.teacher-link button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+.answers{font-size:15px}
+.answers li{margin-bottom:4px}
+.warnbar{background:var(--signal-soft);color:var(--ink);border:1px solid var(--signal);border-radius:10px;padding:10px 14px;font-size:15px}
+
+@media (max-width:760px){
+  .g5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3,.g2,.bins{grid-template-columns:1fr}
+  .logo-wrap{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}
+  .brand .txt{display:none}
+  .sheet-h,.sheet-b{padding-left:14px;padding-right:14px}
+}
+/* ---- lesson 2 additions ---- */
+.goal{display:grid;grid-template-columns:110px 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.goal>div{padding:9px 12px;border-bottom:1px solid var(--line)}
+.goal>div:nth-last-child(-n+2){border-bottom:0}
+.goal .k{background:var(--navy);color:var(--navy-ink);font-weight:600;font-size:15px}
+.hyp select{display:inline-block;width:auto;min-width:150px;margin:4px 2px}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}
+.sim-stage{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sim-stage svg{width:100%;height:auto;display:block}
+.sim-stage svg text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:600}
+.sim-ctrl{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);padding:8px 6px;font-size:14px;cursor:pointer;min-height:42px}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.vol{font-family:var(--f-mono);font-size:15px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vol div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
+.vol b{display:block;font-size:22px}
+.testgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.testgrid .btn{font-size:13px;padding:6px 8px;min-height:40px}
+.log{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.log div{background:var(--signal-soft);border-radius:8px;padding:6px 10px}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-120px);opacity:0}}
+.bub{animation:rise 1.6s linear infinite}
+.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.restable{width:100%;border-collapse:collapse;min-width:640px}
+.restable th,.restable td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:middle}
+.restable th{background:var(--navy);color:var(--navy-ink);font-size:15px}
+.restable select{min-width:120px}
+.restable .right select{border-color:var(--ok);background:var(--ok-soft)}
+.restable .wrong select{border-color:var(--bad);background:var(--bad-soft)}
+.ratio{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px}
+.ratio input{width:90px}
+.symtable{width:100%;border-collapse:collapse;min-width:560px}
+.symtable th,.symtable td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:middle}
+.symtable th{background:var(--surface-2);font-weight:600}
+.symtable svg{width:46px;height:46px}
+.symtable svg *{stroke:var(--ink);fill:none;stroke-width:2.4}
+.symtable svg text{fill:var(--ink);stroke:none;font-family:var(--f-mono);font-size:20px;font-weight:600}
+.symtable .slot{min-width:80px}
+.rule{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--f-mono);font-size:17px}
+.rule span{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.symgrid28{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sc{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:1fr 64px;gap:2px 8px;align-items:center;background:var(--surface)}
+.sc .nm{font-weight:700}
+.sc .og{font-size:13px;color:var(--muted);font-family:var(--f-mono);grid-column:1}
+.sc input{grid-row:1/3;grid-column:2;text-align:center;font-family:var(--f-mono);font-weight:600;font-size:19px;padding:4px;min-height:44px}
+.sc.right{border-color:var(--ok);background:var(--ok-soft)}
+.sc.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.story .box b{font-family:var(--f-display);font-weight:400;font-size:19px;display:block}
+.anat{display:flex;justify-content:center}
+.anat svg{width:100%;max-width:520px;height:auto}
+.anat svg text{font-family:var(--f-body);fill:var(--ink);font-size:14px;font-weight:600}
+.anat .big{font-family:var(--f-mono);font-size:44px;font-weight:600;fill:var(--ink)}
+.ftab{width:100%;border-collapse:collapse;min-width:720px}
+.ftab th,.ftab td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+.ftab th{background:var(--navy);color:var(--navy-ink)}
+.ftab svg{width:96px;height:56px}
+.ftab input{width:110px;text-align:center;font-family:var(--f-mono);font-weight:600}
+.ftab select{width:auto}
+.ftab .comp{font-size:14px;color:var(--muted);min-width:150px}
+.ftab tr.right td{background:var(--ok-soft)}
+.ftab tr.wrong td{background:var(--bad-soft)}
+.ftab tr.ex td{color:var(--muted);background:var(--surface-2)}
+.prev{font-family:var(--f-mono);font-size:18px;font-weight:600}
+.nh3{width:100%;border-collapse:collapse;min-width:520px}
+.nh3 td,.nh3 th{border:1px solid var(--line);padding:6px 10px;vertical-align:middle}
+.nh3 th{background:var(--navy);color:var(--navy-ink);text-align:left}
+.nh3 input{width:110px}
+.nh3 tr.right td{background:var(--ok-soft)}
+.nh3 tr.wrong td{background:var(--bad-soft)}
+.bigformula{font-family:var(--f-mono);font-size:44px;font-weight:600;text-align:center;letter-spacing:.04em}
+.fcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--surface)}
+.fcard .full{grid-column:1/-1}
+.atable{width:100%;border-collapse:collapse}
+.atable td,.atable th{border:1px solid var(--line);padding:4px 8px;text-align:center;font-size:14px}
+.atable th{background:var(--surface-2)}
+.ptab{width:100%;border-collapse:collapse;min-width:620px}
+.ptab th,.ptab td{border:1px solid var(--line);padding:7px 8px;text-align:center;font-size:15px}
+.ptab th{background:var(--navy);color:var(--navy-ink)}
+.ptab td.l{text-align:left;font-weight:700}
+.oxlist{display:flex;flex-direction:column;gap:8px}
+.oxrow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+.oxrow b{font-family:var(--f-mono);color:var(--accent)}
+.oxrow .ox{display:flex;gap:6px}
+.oxrow .ox button{width:46px;height:42px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-size:18px;font-weight:700;cursor:pointer}
+.oxrow .ox button.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.oxrow.right{border-color:var(--ok);background:var(--ok-soft)}
+.oxrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.oxrow .why{grid-column:2/4;font-size:14px;color:var(--muted)}
+.builder{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.ab{border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ab h4{margin:0;font-size:16px}
+.ab h4 small{font-family:var(--f-mono);color:var(--muted);font-weight:500}
+.ab svg{width:132px;height:132px}
+.ab .cnt{display:flex;align-items:center;gap:6px;font-size:14px}
+.ab .cnt button{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface-2);font-size:20px;cursor:pointer}
+.ab .cnt output{font-family:var(--f-mono);font-size:18px;font-weight:600;min-width:28px;text-align:center}
+.ab.right{border-color:var(--ok);background:var(--ok-soft)}
+.ab.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.myatom{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.myatom svg{width:240px;height:240px;max-width:100%}
+.steppers{display:flex;flex-direction:column;gap:10px}
+.stp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stp span{min-width:96px;font-weight:600}
+.stp button{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface-2);font-size:20px;cursor:pointer}
+.stp output{font-family:var(--f-mono);font-size:22px;font-weight:600;min-width:34px;text-align:center}
+.importbox{border:1.5px dashed var(--accent);border-radius:12px;padding:12px 14px;background:var(--accent-soft)}
+.importbox .grid{margin-top:8px}
+.videobox{border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-width:640px;background:#000}
+.videobox iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:760px){
+  .sim,.myatom,.story,.fcard{grid-template-columns:1fr}
+  .goal{grid-template-columns:90px 1fr}
+}
+
+/* ==== lesson 3 visual identity: night-violet lab, permanganate violet + copper-sulfate blue ==== */
+:root{
+  --bg:#f4f2f9; --surface:#ffffff; --surface-2:#f8f6fc; --ink:#1a1433; --muted:#605977; --line:#e2ddee;
+  --accent:#6b3fd4; --accent-ink:#ffffff; --accent-soft:#f0eafd; --navy:#191338; --navy-ink:#f5f2ff;
+  --signal:#d99a00; --signal-soft:#fdf3d6; --ok:#1d8a5a; --ok-soft:#e1f4ea; --bad:#cc3b4a; --bad-soft:#fce7ea;
+  --tile:#191338; --tile-ink:#ffffff;
+  --pos:#e0533d; --pos-soft:#fde9e5; --neg:#2c7be5; --neg-soft:#e4effd; --cu:#1f8fe0; --mn:#7b2cc6;
+  --k-metal:#e9e4fb; --k-nonmetal:#dff3ec; --k-metalloid:#fbefd5;
+  --shadow:0 1px 2px rgba(26,20,51,.05),0 12px 32px rgba(26,20,51,.07);
+  --f-display:"Gothic A1","IBM Plex Sans KR","Malgun Gothic",sans-serif;
+  --f-mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e0b1c; --surface:#17122b; --surface-2:#120e24; --ink:#ece8fb; --muted:#a69fc2; --line:#2c2547;
+  --accent:#a98bff; --accent-ink:#160d33; --accent-soft:#2a2052; --navy:#231b4a; --navy-ink:#f5f2ff;
+  --signal:#f0bb45; --signal-soft:#3a2e12; --ok:#4fc489; --ok-soft:#13301f; --bad:#ff7b88; --bad-soft:#3d1a22;
+  --tile:#2c2360; --tile-ink:#ffffff; --pos:#ff7a63; --pos-soft:#3d1d18; --neg:#64a6ff; --neg-soft:#152a4a; --cu:#58b4ff; --mn:#c68bff;
+  --k-metal:#262048; --k-nonmetal:#163029; --k-metalloid:#352a16;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e0b1c; --surface:#17122b; --surface-2:#120e24; --ink:#ece8fb; --muted:#a69fc2; --line:#2c2547;
+  --accent:#a98bff; --accent-ink:#160d33; --accent-soft:#2a2052; --navy:#231b4a; --navy-ink:#f5f2ff;
+  --signal:#f0bb45; --signal-soft:#3a2e12; --ok:#4fc489; --ok-soft:#13301f; --bad:#ff7b88; --bad-soft:#3d1a22;
+  --tile:#2c2360; --tile-ink:#ffffff; --pos:#ff7a63; --pos-soft:#3d1d18; --neg:#64a6ff; --neg-soft:#152a4a; --cu:#58b4ff; --mn:#c68bff;
+  --k-metal:#262048; --k-nonmetal:#163029; --k-metalloid:#352a16;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35); color-scheme:dark;}
+
+body{background:var(--bg)}
+body::before{background:#120d29}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em}
+
+/* top bar: deep indigo with an electric underline */
+.topbar{background:#120d29;color:#f5f2ff;box-shadow:none}
+.topbar::after{content:"";display:block;height:2px;background:linear-gradient(90deg,var(--mn),#6b3fd4 40%,var(--cu))}
+.brand{font-family:var(--f-display);font-weight:800;font-size:18px;color:#f5f2ff}
+.brand .sym{background:linear-gradient(135deg,#7b2cc6,#1f8fe0);color:#fff;font-family:var(--f-mono)}
+.navlist button{background:transparent;color:#bdb4dc;font-weight:500}
+.navlist button:hover{background:rgba(255,255,255,.08);color:#fff}
+.navlist button.current{background:#f5f2ff;color:#191338;font-weight:700}
+.navlist button.done::after{color:#7ee2ae}
+.navlist button.current.done::after{color:#1d8a5a}
+.progress{background:rgba(255,255,255,.08);height:3px}
+.progress i{background:linear-gradient(90deg,#c68bff,#58b4ff)}
+.netbadge{background:rgba(255,255,255,.08);color:#d8d1f2}
+
+/* hero: dark field with drifting ions */
+.hero3{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(120% 140% at 85% 10%,#3a1f7a 0%,#1a1240 45%,#0f0a24 100%);color:#f5f2ff;padding:30px 30px 26px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:center;box-shadow:0 20px 50px rgba(26,20,51,.25)}
+.hero3 .kicker{font-size:13px;font-weight:600;letter-spacing:.06em;color:#c9b8ff}
+.hero3 h1{font-size:clamp(28px,4.2vw,42px);line-height:1.2;margin:8px 0 8px;color:#fff}
+.hero3 h1 em{font-style:normal;background:linear-gradient(90deg,#d6a8ff,#7cc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero3 p{margin:0;color:#c8c0e6;font-size:16px}
+.hero3 .route{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.hero3 .route span{font-size:13px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;color:#e6defc}
+.field{width:100%;height:auto;display:block}
+.field .plate{fill:#2a2158;stroke:#8f7fd6;stroke-width:1.5}
+.field text{font-family:var(--f-mono);font-weight:700}
+.field .ion{animation:drift var(--d,6s) linear infinite;animation-delay:var(--dl,0s)}
+.field .ion.an{animation-name:driftR}
+@keyframes drift{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateX(-190px);opacity:0}}
+@keyframes driftR{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateX(190px);opacity:0}}
+
+/* sheets: step-coloured rail */
+section.sheet{border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:clip}
+section.sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--st,var(--accent))}
+section.sheet[data-step="4"]{--st:linear-gradient(180deg,#6b3fd4,#9a6bff)}
+section.sheet[data-step="5"]{--st:linear-gradient(180deg,#0f9b8e,#43c6ac)}
+section.sheet[data-step="6"]{--st:linear-gradient(180deg,var(--pos),var(--neg))}
+section.sheet[data-step="7"]{--st:linear-gradient(180deg,#1f8fe0,#7b2cc6)}
+.sheet-h{border-bottom:0;padding:24px 26px 4px 30px;gap:14px}
+.sheet-h .no{background:var(--navy);color:var(--navy-ink);font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;border-radius:6px;padding:4px 9px}
+.sheet-h h2{font-size:24px}
+.sheet-b{padding:12px 26px 28px 30px}
+.pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);font-weight:500}
+.pill.done{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.btn{background:var(--accent);color:var(--accent-ink);border-radius:10px}
+.btn.navy{background:var(--navy);color:var(--navy-ink)}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.card{border-color:var(--line);border-radius:10px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 2px 8px rgba(26,20,51,.07)}
+.card:hover{border-color:var(--accent)}
+.slot{border-color:var(--accent);background:var(--accent-soft);border-radius:10px}
+.bin{border-color:var(--accent);background:var(--accent-soft)}
+.qt .n{color:var(--accent);font-family:var(--f-body);font-weight:800}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.savebadge{background:var(--navy)}
+.lockmsg{background:var(--navy)!important}
+.goal .k{background:var(--navy);color:var(--navy-ink)}
+.box{border-radius:14px}
+.mono{font-family:var(--f-mono)}
+sub,sup{font-size:.68em;line-height:0}
+
+/* note card (research note / story) */
+.notecard{border-radius:14px;padding:16px 18px;background:linear-gradient(135deg,var(--accent-soft),var(--surface-2));border:1px solid var(--line)}
+.notecard h3{font-size:18px;margin-bottom:6px}
+.notecard ol{margin:0;padding-left:20px}
+.timeline{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.timeline .tl{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px}
+.timeline .tl b{font-family:var(--f-mono);color:var(--accent);display:block;font-size:14px}
+
+/* periodic table */
+.ptools{display:flex;flex-wrap:wrap;gap:6px}
+.ptools button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.ptools button.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.ptlayout{display:flex;flex-direction:column-reverse;gap:12px}
+.ptable{min-width:820px}
+.el{transition:opacity .2s,transform .15s}
+.el:hover{transform:translateY(-1px);border-color:var(--accent)}
+.el.dim{opacity:.22}
+.el.pick{background:var(--accent)!important;border-color:var(--accent)!important}
+.el.pick b,.el.pick em,.el.pick small{color:#fff!important}
+.el.found{box-shadow:0 0 0 2px var(--ok) inset}
+.plabel{font-family:var(--f-mono);font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.ptinfo{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-2);display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;min-height:84px}
+.timeline .tl strong{color:var(--accent)}
+.bigtile{width:92px;height:100px;border-radius:12px;background:var(--navy);color:var(--navy-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;align-self:center}
+.bigtile em{position:absolute;left:10px;top:6px;font-style:normal;font-family:var(--f-mono);font-size:14px}
+.bigtile b{font-family:var(--f-mono);font-size:38px;line-height:1}
+.bigtile small{font-size:14px;margin-top:4px}
+.ptinfo dl{display:grid;grid-template-columns:repeat(3,auto auto);gap:4px 12px;margin:0;font-size:15px}
+.ptinfo dt{color:var(--muted)}
+.ptinfo dd{margin:0;font-weight:600}
+.ptinfo svg{width:96px;height:96px}
+.ptinfo .sv{display:flex;align-items:center;gap:8px}
+.hunt{display:flex;flex-direction:column;gap:6px}
+.hunt .ht{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--surface);font-size:15px}
+.hunt .ht b{font-family:var(--f-mono);color:var(--accent);min-width:22px}
+.hunt .ht.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.hunt .ht.ok{border-color:var(--ok);background:var(--ok-soft)}
+.hunt .ht .a{margin-left:auto;font-family:var(--f-mono);font-weight:700}
+details.deep{border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;background:var(--surface-2)}
+details.deep summary{cursor:pointer;font-weight:700}
+details.deep .shellrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
+details.deep .shellrow div{text-align:center;font-size:13px}
+details.deep .shellrow svg{width:110px;height:110px}
+
+/* step 4 R&D */
+.rd4{width:100%;border-collapse:collapse;min-width:720px}
+.rd4 th,.rd4 td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle;font-size:15px}
+.rd4 th{background:var(--navy);color:var(--navy-ink);font-weight:600}
+.rd4 tr.ex td{background:var(--surface-2);color:var(--muted)}
+.rd4 select{width:auto;min-width:72px}
+.rd4 td.wide{min-width:220px}
+.rd4 tr.wrong td{background:var(--bad-soft)}
+.rd4 tr.right td{background:var(--ok-soft)}
+.minigroup{display:flex;gap:6px;flex-wrap:wrap}
+.minigroup span{font-family:var(--f-mono);font-weight:700;border-radius:8px;padding:4px 10px;background:var(--accent-soft);color:var(--accent);border:1.5px solid transparent}
+.minigroup span.core{background:var(--accent);color:#fff}
+
+/* molecules */
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pair{border:1.5px solid var(--line);border-radius:14px;padding:10px;background:var(--surface);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair .mcell{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.pair svg{width:100%;max-width:120px;height:74px}
+.pair b{font-size:15px}
+.pair small{font-size:12.5px;color:var(--muted);line-height:1.35;min-height:34px}
+.pair input{text-align:center;font-family:var(--f-mono);font-weight:600;min-height:40px;padding:6px}
+.pair input.right{border-color:var(--ok);background:var(--ok-soft)}
+.pair input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.kit{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.kitstage{border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 40%,var(--surface),var(--surface-2));min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.kitstage svg{width:100%;max-width:420px;height:220px}
+.kitstage .kf{font-family:var(--f-mono);font-size:30px;font-weight:700;letter-spacing:.02em}
+.kitpal{display:flex;flex-direction:column;gap:8px}
+.ka{display:grid;grid-template-columns:38px 1fr 40px 40px 40px;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--surface)}
+.ka i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--f-mono);font-weight:700;font-size:13px;border:1.5px solid rgba(0,0,0,.25)}
+.ka span{font-size:14px}
+.ka button{width:40px;height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface-2);font-size:20px;cursor:pointer}
+.ka output{font-family:var(--f-mono);font-weight:700;font-size:18px;text-align:center}
+.targets{display:flex;gap:6px;flex-wrap:wrap}
+.targets button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:38px;font-size:15px}
+.targets button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.targets button.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.targets button.ok::after{content:" ✓"}
+.kitwarn{font-size:13px;color:var(--signal);min-height:18px}
+
+/* ions */
+.ionlab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.ionstage{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:8px;display:flex;flex-direction:column;align-items:center}
+.ionstage svg{width:280px;height:280px;max-width:100%}
+.ionstage .tag{font-family:var(--f-mono);font-size:26px;font-weight:700;min-height:36px}
+.ionstage .tag.pos{color:var(--pos)} .ionstage .tag.neg{color:var(--neg)}
+.atompick{display:flex;flex-wrap:wrap;gap:6px}
+.atompick button{font-family:var(--f-mono);font-weight:700;min-width:48px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.atompick button.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.atompick button.metal{border-bottom:3px solid var(--pos)}
+.atompick button.nonm{border-bottom:3px solid var(--neg)}
+.readout{width:100%;border-collapse:collapse}
+.readout th,.readout td{border:1px solid var(--line);padding:6px 10px;font-size:15px;text-align:center}
+.readout th{background:var(--surface-2);font-weight:600;text-align:left}
+.readout td{font-family:var(--f-mono);font-weight:700}
+.readout td.kind{font-family:var(--f-body)}
+.goals{display:flex;flex-wrap:wrap;gap:6px}
+.goals span{font-family:var(--f-mono);font-weight:700;border:1.5px dashed var(--line);border-radius:10px;padding:4px 12px}
+.goals span.ok{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.eflyout{animation:fly .6s ease-out forwards}
+@keyframes fly{to{transform:translate(40px,-40px);opacity:0}}
+.ntab{width:100%;border-collapse:collapse;min-width:600px}
+.ntab th,.ntab td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+.ntab th{background:var(--navy);color:var(--navy-ink);font-weight:600}
+.ntab td.l{background:var(--surface-2);font-weight:600;text-align:left}
+.ntab input{width:84px;text-align:center;font-family:var(--f-mono);font-weight:600;min-height:40px;padding:4px}
+.ntab input.right{border-color:var(--ok);background:var(--ok-soft)}
+.ntab input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ionnames{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ionnames h4{margin:0 0 6px;font-size:16px}
+.ionnames .pos h4{color:var(--pos)} .ionnames .neg h4{color:var(--neg)}
+.inr{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.inr .f{font-family:var(--f-mono);font-size:19px;font-weight:700;text-align:center;border-radius:10px;padding:4px 0}
+.pos .inr .f{background:var(--pos-soft);color:var(--pos)}
+.neg .inr .f{background:var(--neg-soft);color:var(--neg)}
+.inr input{min-height:40px;padding:6px 10px}
+.inr input.right{border-color:var(--ok);background:var(--ok-soft)}
+.inr input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+
+/* ion pairing */
+.pairlab{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+.chipsrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chipsrow .lbl{font-size:13px;color:var(--muted);width:56px}
+.ionchip{font-family:var(--f-mono);font-weight:700;font-size:16px;min-height:40px;padding:4px 12px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface)}
+.ionchip.c.on{background:var(--pos);color:#fff;border-color:var(--pos)}
+.ionchip.a.on{background:var(--neg);color:#fff;border-color:var(--neg)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:86px;border:1.5px dashed var(--line);border-radius:12px;padding:10px;background:var(--surface)}
+.tok{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-weight:700;font-size:13px;color:#fff;text-align:center;line-height:1.1}
+.tok.c{background:var(--pos)} .tok.a{background:var(--neg)}
+.meter{font-family:var(--f-mono);font-size:16px;font-weight:600;text-align:center;border-radius:10px;padding:8px;background:var(--surface)}
+.meter.zero{background:var(--ok-soft);color:var(--ok)}
+.cnts{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.ctab{width:100%;border-collapse:collapse;min-width:680px}
+.ctab th,.ctab td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+.ctab th{background:var(--navy);color:var(--navy-ink);font-weight:600}
+.ctab td.ion{font-family:var(--f-mono);font-weight:700;font-size:17px}
+.ctab input{min-height:40px;padding:4px 8px;text-align:center}
+.ctab input.n{width:54px;font-family:var(--f-mono)}
+.ctab input.fm{width:120px;font-family:var(--f-mono);font-weight:600}
+.ctab input.nm{width:160px}
+.ctab tr.right td{background:var(--ok-soft)}
+.ctab tr.wrong td{background:var(--bad-soft)}
+.rd6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rd6 .full{grid-column:1/-1}
+.ionpick{display:grid;grid-template-columns:1fr 110px;gap:6px}
+.check{display:flex;gap:8px;align-items:center;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+
+/* conductivity + agar sims */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+.stage{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:8px;position:relative}
+.stage svg{width:100%;height:auto;display:block}
+.stage svg text{font-family:var(--f-body);font-size:13px;font-weight:600;fill:var(--ink)}
+.stage .legend2{font-size:13px;color:var(--muted);padding:2px 8px 4px}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.solgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.solgrid button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 6px;font-size:14px;cursor:pointer;min-height:44px;line-height:1.25}
+.solgrid button.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.solgrid button.tested::after{content:" ✓";color:var(--ok);font-weight:700}
+.solgrid button.on.tested::after{color:#7ee2ae}
+.solgrid .team{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:2px}
+.status{border-radius:10px;padding:8px 10px;font-size:14px;background:var(--surface);border:1px solid var(--line)}
+.status b{font-family:var(--f-mono)}
+.ledglow{transition:opacity .3s}
+.wave{animation:wave 1s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes wave{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.3)}}
+.restab3{width:100%;border-collapse:collapse;min-width:560px}
+.restab3 th,.restab3 td{border:1px solid var(--line);padding:7px 8px;text-align:center;vertical-align:middle}
+.restab3 th{background:var(--navy);color:var(--navy-ink);font-weight:600}
+.restab3 td.l{text-align:left;font-weight:600;background:var(--surface-2)}
+.restab3 select{width:auto;min-width:84px}
+.restab3 tr.right td,.restab3 td.right{background:var(--ok-soft)}
+.restab3 tr.wrong td,.restab3 td.wrong{background:var(--bad-soft)}
+.sent{line-height:2.4;font-size:17px}
+.sent select{display:inline-block;width:auto;min-width:96px;margin:2px;padding:4px 8px;min-height:38px}
+.sent select.right{border-color:var(--ok);background:var(--ok-soft)}
+.sent select.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.timer{font-family:var(--f-mono);font-weight:700;font-size:20px}
+.polar{display:flex;gap:8px;align-items:center;font-size:14px}
+
+/* report */
+#report h3{font-family:var(--f-display);font-weight:800;color:#3a1f7a}
+#report h4{color:#3a1f7a;border-bottom-color:#7b2cc6}
+#report th{background:#f1edfb}
+
+@media (max-width:860px){
+  .ptinfo dl{grid-template-columns:repeat(2,auto auto)}
+  .ptlayout,.kit,.ionlab,.lab{grid-template-columns:1fr}
+  .ptinfo{position:static}
+  .pairs{grid-template-columns:1fr}
+  .hero3{grid-template-columns:1fr;padding:22px 18px}
+  .timeline,.ionnames,.rd6{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .sheet-h{padding:20px 16px 4px 20px}
+  .sheet-b{padding:10px 16px 24px 20px}
+}
+
+</style>
+
+</head>
+<body>
+<div class="topbar" id="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="sym">Mn</span><span class="txt">ELEMENT LAB</span></div>
+    <nav class="navlist" id="nav" aria-label="활동 바로가기">
+      <button data-go="sec-info">연구원 등록</button>
+      <button data-go="sec-pt">Step 4 주기율표</button>
+      <button data-go="sec-rd4">Step 4 R&amp;D</button>
+      <button data-go="sec-mol">Step 5 분자</button>
+      <button data-go="sec-ion">Step 6 이온</button>
+      <button data-go="sec-ionc">Step 6 이온 화합물</button>
+      <button data-go="sec-cond">Step 7 이온과 전류</button>
+      <button data-go="sec-exp">이온의 이동 실험</button>
+      <button data-go="sec-out">저장·제출</button>
+    </nav>
+    <span class="netbadge" id="net">온라인</span>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+</div>
+
+<main>
+  <header class="hero3">
+    <div>
+      <div class="kicker">2학년 과학 · Ⅳ. 물질의 구성 · 주기율표 · 원자와 분자 · 이온</div>
+      <h1>ELEMENT LAB 3차시<br>주기율표에서 찾고, 분자로 짓고, <em>이온</em>으로 검증하다</h1>
+      <p>정화중학교 · 우리 연구소 제품의 마지막 R&amp;D 단계</p>
+      <div class="route"><span>Step 4 대체 원소</span><span>Step 5 분자 설계</span><span>Step 6 이온 분석</span><span>Step 7 성능 검증</span><span>탐구 보고서</span></div>
+    </div>
+    <svg class="field" viewBox="0 0 300 180" aria-hidden="true">
+      <rect class="plate" x="14" y="16" width="14" height="148" rx="4"/><rect class="plate" x="272" y="16" width="14" height="148" rx="4"/>
+      <text x="21" y="12" text-anchor="middle" style="fill:#7cc4ff;font-size:14px">−</text><text x="279" y="12" text-anchor="middle" style="fill:#ff9a86;font-size:14px">+</text>
+      <g class="ion" style="--d:7s;--dl:0s"><circle cx="250" cy="40" r="11" fill="#7b2cc6"/><text x="250" y="44" text-anchor="middle" style="fill:#fff;font-size:10px">K⁺</text></g>
+      <g class="ion" style="--d:8s;--dl:-3s"><circle cx="250" cy="96" r="13" fill="#1f8fe0"/><text x="250" y="100" text-anchor="middle" style="fill:#fff;font-size:10px">Cu²⁺</text></g>
+      <g class="ion" style="--d:6.5s;--dl:-5s"><circle cx="250" cy="146" r="11" fill="#e0533d"/><text x="250" y="150" text-anchor="middle" style="fill:#fff;font-size:10px">Na⁺</text></g>
+      <g class="ion an" style="--d:7.5s;--dl:-1s"><circle cx="50" cy="66" r="13" fill="#9a4fe0"/><text x="50" y="70" text-anchor="middle" style="fill:#fff;font-size:9px">MnO₄⁻</text></g>
+      <g class="ion an" style="--d:6.8s;--dl:-4s"><circle cx="50" cy="122" r="11" fill="#2c7be5"/><text x="50" y="126" text-anchor="middle" style="fill:#fff;font-size:10px">Cl⁻</text></g>
+    </svg>
+  </header>
+
+  <div class="warnbar" id="storageWarn" hidden>이 화면에서는 자동 저장이 막혀 있어요. 활동이 끝나면 맨 아래에서 결과지를 꼭 저장하세요.</div>
+
+  <!-- 등록 -->
+  <section class="sheet" id="sec-info">
+    <div class="sheet-h"><span class="no">ID</span><h2>연구원 등록</h2><span class="pill" id="pill-info">1분</span></div>
+    <div class="sheet-b">
+      <p class="lead">1·2차시와 <b>똑같이</b> 학년, 반, 번호, 이름을 입력하면 지난 시간 연구소 정보를 자동으로 불러와요.</p>
+      <div class="grid g5">
+        <label class="f">학년<select id="i-grade" data-bind="info.grade"><option value="2">2학년</option></select></label>
+        <label class="f">반<select id="i-cls" data-bind="info.cls"><option value="">선택</option></select></label>
+        <label class="f">번호<input id="i-num" type="number" min="1" max="40" inputmode="numeric" data-bind="info.num" placeholder="예: 7"></label>
+        <label class="f">이름<input id="i-name" type="text" data-bind="info.name" placeholder="이름" autocomplete="off"></label>
+        <label class="f">모둠<select id="i-team" data-bind="info.team"><option value="">선택</option></select></label>
+      </div>
+      <div class="row"><button class="btn" id="startBtn">연구 시작</button><span class="note" id="infoMsg"></span></div>
+      <div class="importbox" id="labBox" hidden>
+        <b id="importTitle">우리 연구소 정보</b>
+        <div class="grid g3">
+          <label class="f">연구소 이름<input type="text" data-bind="lab.name" placeholder="예: 그린버블 랩"></label>
+          <label class="f">문제 영역<input type="text" data-bind="lab.area" placeholder="예: 친환경 세제"></label>
+          <label class="f">조사한 신소재 제품<input type="text" data-bind="lab.product" placeholder="예: 콩기름 생분해성 액체 세제"></label>
+        </div>
+        <p class="note" id="labEls" style="margin:6px 0 0"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 4 주기율표 -->
+  <section class="sheet gated" id="sec-pt" data-step="4">
+    <div class="lockmsg">연구원 등록을 먼저 해 주세요</div>
+    <div class="sheet-h"><span class="no">STEP 04</span><h2>주기율표에서 우리 제품을 바꿀 원소를 어떻게 찾을까?</h2><span class="pill" id="pill-pt">25분</span></div>
+    <div class="sheet-b">
+      <div class="timeline">
+        <div class="tl"><b>1869 · 멘델레예프</b>알려진 원소를 원자량 순서로 늘어놓아 처음으로 주기율표를 만들었어요. 빈칸을 남겨 두고 아직 발견되지 않은 원소의 성질까지 예언했지요. 그 예언대로 1886년에 저마늄이 발견되었어요.</div>
+        <div class="tl"><b>1913 · 모즐리</b>X선 연구로 원소를 <strong>양성자 수(원자 번호)</strong> 순서로 다시 배열했어요. 이것이 오늘날 주기율표의 기틀이 되었어요.</div>
+      </div>
+
+      <div class="q" id="q-ptdef">
+        <div class="qt"><span class="n">1</span>원자 번호 — 알맞은 카드를 빈칸에 놓으세요.</div>
+        <div class="bank" data-bank></div>
+        <div class="box sentence">원자의 종류는 <span class="slot" data-zone="a1"></span>에 따라 달라지므로, 양성자 수를 <span class="slot" data-zone="a2"></span>(으)로 사용한다.<br>
+          원자 번호 = <span class="slot" data-zone="a3"></span> = <span class="slot" data-zone="a4"></span></div>
+        <div class="row"><button class="btn" data-check="ptdef">확인</button><button class="btn ghost small" data-hint="ptdef" hidden>힌트</button><span class="tries" data-tries="ptdef"></span></div>
+        <div class="fb" data-fb="ptdef"></div>
+      </div>
+
+      <div class="q" id="q-ptdef2">
+        <div class="qt"><span class="n">2</span>주기율표·족·주기 — 알맞은 카드를 빈칸에 놓으세요.</div>
+        <div class="bank" data-bank></div>
+        <div class="box sentence">주기율표는 원소들을 원자 번호 순서로 나열하고, 화학적 성질이 비슷한 원소가 같은 <span class="slot" data-zone="b1"></span>에 오도록 배열한 표이다.<br>
+          · 족: 주기율표의 세로줄. 1족부터 <span class="slot" data-zone="b2"></span>족까지 있다. 같은 족 원소들은 <span class="slot" data-zone="b3"></span>이 비슷하다.<br>
+          · 주기: 주기율표의 가로줄. 1주기부터 <span class="slot" data-zone="b4"></span>주기까지 있다.</div>
+        <div class="row"><button class="btn" data-check="ptdef2">확인</button><button class="btn ghost small" data-hint="ptdef2" hidden>힌트</button><span class="tries" data-tries="ptdef2"></span></div>
+        <div class="fb" data-fb="ptdef2"></div>
+      </div>
+
+      <div class="q">
+        <div class="qt"><span class="n">3</span>주기율표 탐정 — 원소를 눌러 정보를 보고, 아래 미션의 원소를 찾아 누르세요.</div>
+        <div class="ptools" id="ptools">
+          <button data-hl="none" class="on">전체</button><button data-hl="kind">금속·비금속 색</button><button data-hl="g1">1족</button><button data-hl="g17">17족</button><button data-hl="g18">18족</button><button data-hl="p2">2주기</button><button data-hl="p3">3주기</button>
+        </div>
+        <div class="legend" id="ptLegend" hidden><span><i style="background:var(--k-metal)"></i>금속</span><span><i style="background:var(--k-nonmetal)"></i>비금속</span><span><i style="background:var(--k-metalloid)"></i>준금속</span></div>
+        <div class="ptlayout">
+          <div class="tablewrap"><div class="ptable" id="ptable"></div></div>
+          <div class="ptinfo" id="ptInfo"></div>
+        </div>
+        <div class="hunt" id="hunt"></div>
+        <div class="row"><button class="btn ghost small" data-hint="hunt" hidden>힌트</button><span class="tries" data-tries="hunt"></span></div>
+        <div class="fb" data-fb="hunt"></div>
+      </div>
+
+      <div class="q" id="q-fam">
+        <div class="qt"><span class="n">4</span>같은 족 원소들의 닮은 점 — 1족(수소 제외)과 18족의 특징 카드를 알맞은 상자에 넣으세요.</div>
+        <p class="note" style="margin:0">선생님이 보여 주는 ‘나트륨과 물의 반응’ 영상을 떠올리며 분류해 보세요.</p>
+        <div class="bank" data-bank></div>
+        <div class="bins">
+          <div class="bin" data-zone="g1" data-multi><h4>1족 원소 (리튬, 나트륨, 칼륨 …)</h4><div class="in"></div></div>
+          <div class="bin" data-zone="g18" data-multi><h4>18족 원소 (헬륨, 네온, 아르곤 …)</h4><div class="in"></div></div>
+        </div>
+        <div class="row"><button class="btn" data-check="fam">확인</button><button class="btn ghost small" data-hint="fam" hidden>힌트</button><span class="tries" data-tries="fam"></span></div>
+        <div class="fb" data-fb="fam"></div>
+      </div>
+
+      <details class="deep">
+        <summary>💡 심화 · 주기율표에 숨겨진 원자의 비밀 (교과서 범위 밖, 평가하지 않아요)</summary>
+        <p style="margin:8px 0 0">같은 <b>족</b> 원소는 가장 바깥 전자 껍질의 전자 수(원자가 전자 수)가 같아서 화학적 성질이 비슷해요. 같은 <b>주기</b> 원소는 전자가 들어 있는 껍질 수가 같아요. 18족은 바깥 껍질이 안정해서 원자가 전자 수를 0으로 봐요.</p>
+        <div class="shellrow" id="deepShells"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Step 4 R&D -->
+  <section class="sheet gated" id="sec-rd4" data-step="4">
+    <div class="lockmsg">연구원 등록을 먼저 해 주세요</div>
+    <div class="sheet-h"><span class="no">STEP 04 · R&amp;D</span><h2>기존 소재의 성질을 유지하며 대체할 원소 찾기</h2><span class="pill" id="pill-rd4">15분 · 모둠</span></div>
+    <div class="sheet-b">
+      <p class="lead">같은 족 원소는 성질이 비슷해요. 그래서 기존 원소를 대체하거나 성능을 개선할 신소재를 만들 때 <b>주기율표의 같은 세로줄(족)</b>을 탐색해요.</p>
+      <label class="f" style="max-width:420px">우리 제품의 핵심 원소<select id="rd4-z" data-bind="rd4.z"></select></label>
+      <div class="minigroup" id="rd4Group"></div>
+      <div class="q" id="q-rd4">
+        <div class="qt"><span class="n">1</span>핵심 원소와 같은 족 원소 4가지를 골라 성질을 조사하세요.</div>
+        <div class="tablewrap"><table class="rd4">
+          <thead><tr><th>원소</th><th>원자 번호</th><th>족</th><th>핵심 성질 (조사)</th><th>물과 반응하는가?</th><th>다른 물질과 반응하는가?</th></tr></thead>
+          <tbody id="rd4Body"></tbody>
+        </table></div>
+        <div class="row"><button class="btn" data-check="rd4">조사 표 확인</button><button class="btn ghost small" data-hint="rd4" hidden>힌트</button><span class="tries" data-tries="rd4"></span></div>
+        <div class="fb" data-fb="rd4"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">2</span>신소재를 찾을 때 같은 세로줄(족)에서 대체 원소를 찾는 까닭은?</div>
+        <div class="opts" data-opt="gsame"></div>
+        <div class="row"><button class="btn small" data-check="gsame">확인</button><span class="tries" data-tries="gsame"></span></div>
+        <div class="fb" data-fb="gsame"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">R&amp;D 결정</span>우리 팀 제품에 적용할 원소와 그 이유</div>
+        <div class="grid g2">
+          <label class="f">적용할 원소<select id="rd4-pick" data-bind="rd4.pick"></select></label>
+          <div class="note" style="align-self:end">예: 배터리팀 → 나트륨 (리튬과 같은 1족이라 성질이 비슷하고, 바닷물에 많아 값이 싸다)</div>
+        </div>
+        <textarea data-bind="rd4.why" rows="3" placeholder="같은 족이라 어떤 성질이 비슷한지, 기존 원소보다 무엇이 더 좋은지 써 보세요."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 5 분자 -->
+  <section class="sheet gated" id="sec-mol" data-step="5">
+    <div class="lockmsg">연구원 등록을 먼저 해 주세요</div>
+    <div class="sheet-h"><span class="no">STEP 05</span><h2>원자를 결합하여 맞춤형 분자 구조 설계하기</h2><span class="pill" id="pill-mol">25분</span></div>
+    <div class="sheet-b">
+      <div class="timeline">
+        <div class="tl"><b>원자</b>물질을 이루는 기본 입자예요. 헬륨, 구리처럼 원자가 그 물질의 성질을 나타내는 것도 있어요.</div>
+        <div class="tl"><b>분자</b>일반적으로 2개 이상의 원자가 결합한 새로운 입자예요. 결합한 원자와는 성질이 전혀 다르고, 원자의 종류와 수에 따라 분자의 종류가 달라져요.</div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">1</span>분자는 독립된 입자로 존재하며, 물질의 (　　)을/를 나타내는 입자이다.</div>
+        <div class="opts inline" data-opt="mdef"></div>
+        <div class="row"><button class="btn small" data-check="mdef">확인</button><span class="tries" data-tries="mdef"></span></div>
+        <div class="fb" data-fb="mdef"></div>
+      </div>
+      <div class="q" id="q-msort">
+        <div class="qt"><span class="n">2</span>물질을 이루는 입자에 따라 분류하세요.</div>
+        <div class="bank" data-bank></div>
+        <div class="bins">
+          <div class="bin" data-zone="atom" data-multi><h4>원자로 이루어진 물질</h4><div class="in"></div></div>
+          <div class="bin" data-zone="mol" data-multi><h4>분자로 이루어진 물질</h4><div class="in"></div></div>
+        </div>
+        <div class="row"><button class="btn" data-check="msort">확인</button><button class="btn ghost small" data-hint="msort" hidden>힌트</button><span class="tries" data-tries="msort"></span></div>
+        <div class="fb" data-fb="msort"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">3</span>원자의 종류는 같은데 성질은 다른 분자들 — 모형을 보고 분자식을 쓰세요.</div>
+        <div class="pairs" id="pairs"></div>
+        <div class="row"><button class="btn" data-check="pairs">확인</button><span class="tries" data-tries="pairs"></span></div>
+        <div class="fb" data-fb="pairs"></div>
+        <div class="qt" style="margin-top:6px">위의 두 분자는 원자의 종류가 같은데도 성질이 다르다. 그 까닭은?</div>
+        <div class="opts" data-opt="pwhy"></div>
+        <div class="row"><button class="btn small" data-check="pwhy">확인</button><span class="tries" data-tries="pwhy"></span></div>
+        <div class="fb" data-fb="pwhy"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">4</span>분자 모형 키트 — 목표 분자를 고르고, 원자 개수를 맞춰 분자를 만들어 보세요.</div>
+        <div class="targets" id="kitTargets"></div>
+        <div class="kit" data-kitroot="kit"></div>
+        <div class="row"><button class="btn" data-check="kit">분자 확인</button><span class="tries" data-tries="kit"></span></div>
+        <div class="fb" data-fb="kit"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">R&amp;D 미션</span>우리 제품에 필요한 성능을 내는 분자 설계하기</div>
+        <div class="grid g2">
+          <label class="f">우리 팀이 필요로 하는 분자의 핵심 성질<input type="text" data-bind="rdm.prop" placeholder="예: 물에 잘 녹고 피부를 촉촉하게 함"></label>
+          <label class="f">분자 이름 (실제 이름 또는 가상 이름)<input type="text" data-bind="rdm.name" placeholder="예: 글리세린"></label>
+        </div>
+        <div class="kit" data-kitroot="rdm"></div>
+        <label class="f">설계 설명 — 어떤 원자를 몇 개 결합했고, 그래서 어떤 성질이 기대되나요?<textarea data-bind="rdm.desc" rows="3" placeholder="예: 탄소 3개, 수소 8개, 산소 3개로 만든 글리세린은 물과 잘 섞여 세제가 피부를 덜 건조하게 한다."></textarea></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 6 이온 -->
+  <section class="sheet gated" id="sec-ion" data-step="6">
+    <div class="lockmsg">연구원 등록을 먼저 해 주세요</div>
+    <div class="sheet-h"><span class="no">STEP 06</span><h2>전자가 이동하면? 이온의 형성</h2><span class="pill" id="pill-ion">25분</span></div>
+    <div class="sheet-b">
+      <div class="notecard"><h3>신소재 연구 노트</h3><ol>
+        <li>원자는 기본적으로 전기적 중성이지만, 원자핵 주위의 전자는 다른 원자로 쉽게 이동할 수 있다.</li>
+        <li>원자가 전자를 잃거나 얻어 전하를 띠게 된 입자를 이온이라고 한다.</li>
+        <li>전자를 잃어 (+)전하가 많아지면 양이온, 전자를 얻어 (−)전하가 많아지면 음이온이 된다.</li>
+        <li>양이온과 음이온이 결합하여 만들어진 물질은 물에 녹으면 다시 각각의 이온으로 나누어진다.</li></ol></div>
+
+      <div class="q">
+        <div class="qt"><span class="n">1</span>이온 실험실 — 원자를 고르고 전자를 잃거나 얻게 해서 목표 이온 5개를 만들어 보세요.</div>
+        <div class="goals" id="ionGoals"></div>
+        <div class="ionlab">
+          <div class="ionstage"><svg id="ionSvg" viewBox="0 0 280 280" role="img" aria-label="원자 또는 이온 모형"></svg><div class="tag" id="ionTag"></div></div>
+          <div class="ctrl">
+            <div class="atompick" id="atomPick"></div>
+            <div class="note">아래 줄 색: <span style="color:var(--pos);font-weight:700">빨강</span> 금속 원소 · <span style="color:var(--neg);font-weight:700">파랑</span> 비금속 원소</div>
+            <div class="row"><button class="btn" data-ie="-1">전자 1개 잃기</button><button class="btn navy" data-ie="1">전자 1개 얻기</button><button class="btn ghost small" data-ie="0">처음 상태로</button></div>
+            <table class="readout"><tbody id="ionRead"></tbody></table>
+            <div class="fb" data-fb="ionlab"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" id="q-iondef">
+        <div class="qt"><span class="n">2</span>이온의 정의와 종류 — 알맞은 카드를 빈칸에 놓으세요.</div>
+        <div class="bank" data-bank></div>
+        <div class="box sentence">이온은 전기적으로 <span class="slot" data-zone="c1"></span>인 원자가 전자를 잃거나 얻어 <span class="slot" data-zone="c2"></span>를 띠는 입자이다.<br>
+          · 양이온: 원자가 전자를 <span class="slot" data-zone="c3"></span> (+)전하를 띠게 된 입자 → 양성자 수 <span class="slot" data-zone="c4"></span> 전자 수<br>
+          · 음이온: 원자가 전자를 <span class="slot" data-zone="c5"></span> (−)전하를 띠게 된 입자 → 양성자 수 <span class="slot" data-zone="c6"></span> 전자 수<br>
+          · 이온이 될 때 원자핵의 (+)전하량은 <span class="slot" data-zone="c7"></span>.</div>
+        <div class="row"><button class="btn" data-check="iondef">확인</button><button class="btn ghost small" data-hint="iondef" hidden>힌트</button><span class="tries" data-tries="iondef"></span></div>
+        <div class="fb" data-fb="iondef"></div>
+      </div>
+
+      <div class="q">
+        <div class="qt"><span class="n">3</span>원자와 이온 비교 — 이온 실험실에서 확인하며 빈칸을 채우세요. (−는 키보드의 - 를 쓰세요)</div>
+        <div class="tablewrap"><table class="ntab"><thead><tr><th>구분</th><th>나트륨 원자</th><th>나트륨 이온</th><th>산소 원자</th><th>산화 이온</th></tr></thead><tbody id="ntabBody"></tbody></table></div>
+        <div class="row"><button class="btn" data-check="ntab">확인</button><button class="btn ghost small" data-hint="ntab" hidden>힌트</button><span class="tries" data-tries="ntab"></span></div>
+        <div class="fb" data-fb="ntab"></div>
+      </div>
+
+      <div class="q">
+        <div class="qt"><span class="n">4</span>이온식을 보고 이온의 이름을 쓰세요.</div>
+        <div class="box" style="font-size:15px">양이온은 원소 이름 뒤에 <b>‘~ 이온’</b>을 붙여요. 음이온은 원소 이름 뒤에 <b>‘~화 이온’</b>을 붙이고, 이름이 ‘~소’로 끝나면 ‘소’를 빼요 (산소 → 산화 이온). 여러 원자가 모인 <b>다원자 이온</b>은 각자 고유한 이름이 있어요.</div>
+        <div class="ionnames" id="ionNames"></div>
+        <div class="row"><button class="btn" data-check="inames">확인</button><button class="btn ghost small" data-hint="inames" hidden>힌트</button><span class="tries" data-tries="inames"></span></div>
+        <div class="fb" data-fb="inames"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 6 이온 화합물 -->
+  <section class="sheet gated" id="sec-ionc" data-step="6">
+    <div class="lockmsg">연구원 등록을 먼저 해 주세요</div>
+    <div class="sheet-h"><span class="no">STEP 06 · R&amp;D</span><h2>이온 화합물의 화학식과 우리 제품 속 이온</h2><span class="pill" id="pill-ionc">20분</span></div>
+    <div class="sheet-b">
+      <div class="notecard"><h3>이온 화합물의 화학식 쓰는 법</h3><ol>
+        <li>양이온을 먼저 쓰고, 그 뒤에 음이온을 쓴다.</li>
+        <li>전하의 총합이 0이 되도록 양이온과 음이온의 개수비를 구한다. (양이온 전하) × (양이온 수) + (음이온 전하) × (음이온 수) = 0</li>
+        <li>개수비를 원소 기호의 오른쪽 아래에 작은 숫자로 쓴다. 다원자 이온이 2개 이상이면 괄호로 묶는다. 예: Cu(OH)₂</li>
+        <li>읽을 때는 음이온 이름을 먼저, 양이온 이름을 나중에 읽는다. 예: KCl → 염화 칼륨</li></ol></div>
+      <div class="q">
+        <div class="qt"><span class="n">1</span>이온 짝 맞추기 실험실 — 양이온과 음이온을 고르고 개수를 바꿔 전하의 합을 0으로 만들어 보세요.</div>
+        <div class="pairlab" id="pairLab"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">2</span>이온 화합물의 화학식과 이름을 쓰세요. (화학식은 숫자를 그냥 쓰면 돼요. 예: MgCl2)</div>
+        <div class="tablewrap"><table class="ctab"><thead><tr><th>양이온</th><th>음이온</th><th>개수비 (양이온 : 음이온)</th><th>화학식</th><th>이름</th></tr></thead><tbody id="ctabBody"></tbody></table></div>
+        <div class="row"><button class="btn" data-check="ctab">확인</button><button class="btn ghost small" data-hint="ctab" hidden>힌트</button><span class="tries" data-tries="ctab"></span></div>
+        <div class="fb" data-fb="ctab"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">R&amp;D 미션</span>우리 제품의 화합물이 물에 녹으면 어떤 이온이 생길까?</div>
+        <div class="rd6">
+          <label class="f">우리 제품의 화합물<select id="rd6-cp" data-bind="rd6.cp"></select></label>
+          <label class="f">화학식<input type="text" data-bind="rd6.formula" placeholder="예: KOH"></label>
+          <label class="check full"><input type="checkbox" id="rd6-none"> 이 화합물은 분자로 이루어져 있어 물에 녹아도 이온이 생기지 않는다 (예: 설탕, 글리세린, 녹말)</label>
+          <div class="ionpick" id="rd6Ions"><label class="f">양이온 (원소 기호)<input type="text" data-bind="rd6.cat" placeholder="예: K"></label><label class="f">전하<select data-bind="rd6.catc"><option value="">선택</option><option>+</option><option>2+</option><option>3+</option></select></label></div>
+          <div class="ionpick" id="rd6Ions2"><label class="f">음이온 (원소 기호)<input type="text" data-bind="rd6.an" placeholder="예: OH"></label><label class="f">전하<select data-bind="rd6.anc"><option value="">선택</option><option>-</option><option>2-</option><option>3-</option></select></label></div>
+          <div class="full box" id="rd6Preview" style="font-size:17px"></div>
+          <label class="f full">분석 — 우리 제품이 물에 녹을 때 일어나는 일을 이온으로 설명하세요.<textarea data-bind="rd6.desc" rows="3" placeholder="예: 수산화 칼륨(KOH)은 물에 녹으면 칼륨 이온(K⁺)과 수산화 이온(OH⁻)으로 나누어지고, 전하의 합은 0이다."></textarea></label>
+        </div>
+        <div class="row"><button class="btn" data-check="rd6">분석 확인</button><span class="tries" data-tries="rd6"></span></div>
+        <div class="fb" data-fb="rd6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 7 -->
+  <section class="sheet gated" id="sec-cond" data-step="7">
+    <div class="lockmsg">연구원 등록을 먼저 해 주세요</div>
+    <div class="sheet-h"><span class="no">STEP 07</span><h2>이온의 이동과 전류 흐름으로 성능 테스트하기</h2><span class="pill" id="pill-cond">25분 · 모둠</span></div>
+    <div class="sheet-b">
+      <div class="q" id="q-s7def">
+        <div class="qt"><span class="n">1</span>이온화와 전류 — 알맞은 카드를 빈칸에 놓으세요.</div>
+        <div class="bank" data-bank></div>
+        <div class="box sentence">이온화: 물질이 물에 녹아 (+)전하를 띠는 <span class="slot" data-zone="d1"></span>과 (−)전하를 띠는 <span class="slot" data-zone="d2"></span>으로 나누어지는 현상<br>
+          염화 나트륨은 물에 녹아 <span class="slot" data-zone="d3"></span>되지만, 설탕은 이온화되지 않고 <span class="slot" data-zone="d4"></span> 상태로 들어 있다.<br>
+          이온이 들어 있는 수용액에 전원 장치를 연결하면 양이온은 <span class="slot" data-zone="d5"></span>으로, 음이온은 <span class="slot" data-zone="d6"></span>으로 이동하므로 <span class="slot" data-zone="d7"></span>가 흐른다.</div>
+        <div class="row"><button class="btn" data-check="s7def">확인</button><button class="btn ghost small" data-hint="s7def" hidden>힌트</button><span class="tries" data-tries="s7def"></span></div>
+        <div class="fb" data-fb="s7def"></div>
+      </div>
+
+      <div class="q">
+        <div class="qt"><span class="n">탐구</span>전하를 띠는 이온 — 간이 전기 전도계 가상 실험</div>
+        <p class="note" style="margin:0">간이 전기 전도계는 전기가 통하면 소리가 나고 발광 다이오드(LED)에 불이 들어와요. 순서: 증류수 → 이온 음료 → 염화 나트륨 수용액 → 설탕 수용액. 물질을 바꿀 때마다 전극을 증류수로 헹구세요.</p>
+        <div class="lab">
+          <div class="stage"><svg id="condSvg" viewBox="0 0 440 300" role="img" aria-label="간이 전기 전도계 실험 장치"></svg><div class="legend2" id="condLegend"></div></div>
+          <div class="ctrl">
+            <div class="solgrid" id="solGrid"></div>
+            <div class="row"><button class="btn" id="dipBtn">전극 담그기</button><button class="btn ghost small" id="rinseBtn">전극 헹구기</button></div>
+            <div class="status" id="condStatus"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q">
+        <div class="qt"><span class="n">2</span>각 용액에서 간이 전기 전도계가 반응했는지 표에 정리하세요. (○ / ✕)</div>
+        <div class="tablewrap"><table class="restab3"><thead><tr><th>물질</th><th>증류수</th><th>이온 음료</th><th>염화 나트륨 수용액</th><th>설탕 수용액</th></tr></thead><tbody id="condRes"></tbody></table></div>
+        <div class="row"><button class="btn" data-check="cres">확인</button><span class="tries" data-tries="cres"></span></div>
+        <div class="fb" data-fb="cres"></div>
+      </div>
+
+      <div class="q">
+        <div class="qt"><span class="n">3</span>결과 비교 — 알맞은 말을 고르세요.</div>
+        <div class="box sent" id="sentBox"></div>
+        <div class="row"><button class="btn" data-check="sent">확인</button><span class="tries" data-tries="sent"></span></div>
+        <div class="fb" data-fb="sent"></div>
+        <label class="f">전기가 통하는 물질의 공통점<textarea data-bind="s7.common" rows="2" placeholder="예: 물에 녹아 …"></textarea></label>
+      </div>
+
+      <div class="q" id="q-ifmove">
+        <div class="qt"><span class="n">만약에</span>염화 나트륨 수용액에 전류를 흘려 주면 각 이온은 어느 극으로 이동할까요?</div>
+        <div class="bank" data-bank></div>
+        <div class="bins">
+          <div class="bin" data-zone="toPos" data-multi><h4>(+)극 쪽으로 이동</h4><div class="in"></div></div>
+          <div class="bin" data-zone="toNeg" data-multi><h4>(−)극 쪽으로 이동</h4><div class="in"></div></div>
+        </div>
+        <div class="row"><button class="btn" data-check="ifmove">확인</button><span class="tries" data-tries="ifmove"></span></div>
+        <div class="fb" data-fb="ifmove"></div>
+        <div class="qt">양이온이 (−)극 쪽으로 이동하는 까닭은?</div>
+        <div class="opts" data-opt="force"></div>
+        <div class="row"><button class="btn small" data-check="force">확인</button><span class="tries" data-tries="force"></span></div>
+        <div class="fb" data-fb="force"></div>
+      </div>
+
+      <div class="q">
+        <div class="qt"><span class="n">생각해보기</span>건조한 손에 비해 물에 젖은 손으로 전기 기구를 만지면 감전의 위험이 커진다. 그 까닭은 무엇일까?</div>
+        <textarea data-bind="s7.hand" rows="2" placeholder="땀이나 물속에 무엇이 들어 있는지 떠올려 보세요."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 탐구 보고서 -->
+  <section class="sheet gated" id="sec-exp" data-step="7">
+    <div class="lockmsg">연구원 등록을 먼저 해 주세요</div>
+    <div class="sheet-h"><span class="no">탐구 보고서</span><h2>이온이 전하를 띠고 있음을 확인하기</h2><span class="pill" id="pill-exp">30분 · 모둠</span></div>
+    <div class="sheet-b">
+      <div class="goal">
+        <div class="k">날짜</div><div id="expDate"></div>
+        <div class="k">모둠원</div><div><input type="text" data-bind="exp.members" placeholder="모둠원 이름을 적어요"></div>
+        <div class="k">실험 목표</div><div>이온의 이동을 관찰하여 이온이 전하를 띠고 있음을 설명할 수 있다.</div>
+        <div class="k">준비물</div><div>10% 질산 칼륨 수용액(또는 질산 칼륨), 한천 가루, 황산 구리(Ⅱ), 과망가니즈산 칼륨, 페트리 접시, 비커, 스포이트, 유리 막대, 가열 장치, 구리판, 직류 전원 장치, 집게 달린 전선, 전자저울, 약숟가락, 시약포지, 송곳</div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">가설</span>색깔을 띠는 이온은 어느 쪽으로 이동할까요?</div>
+        <div class="box hyp">과망가니즈산 칼륨의 보라색은
+          <select data-bind="exp.h1"><option value="">선택</option><option>(+)극</option><option>(−)극</option><option>움직이지 않을</option></select>
+          쪽으로, 황산 구리(Ⅱ)의 파란색은
+          <select data-bind="exp.h2"><option value="">선택</option><option>(+)극</option><option>(−)극</option><option>움직이지 않을</option></select>
+          쪽으로 이동할 것이다.
+          <label class="f" style="margin-top:8px">그렇게 예상한 까닭 (선택)<input type="text" data-bind="exp.hy" placeholder="예: 보라색 이온은 음이온이라서"></label>
+        </div>
+      </div>
+      <div class="q" id="q-emethod">
+        <div class="qt"><span class="n">실험 방법</span>실험 순서대로 카드를 놓아 보세요.</div>
+        <div class="bank" data-bank></div>
+        <div class="chain" id="eMethodChain"></div>
+        <div class="row"><button class="btn" data-check="emethod">확인</button><button class="btn ghost small" data-hint="emethod" hidden>힌트</button><span class="tries" data-tries="emethod"></span></div>
+        <div class="fb" data-fb="emethod"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">실험 영상</span>실제 실험 장면을 확인하세요.</div>
+        <div id="expVideo"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">가상 실험</span>한천 속 이온의 이동 — 전원을 켜고 색깔의 움직임을 관찰하세요. 극을 바꾸면 어떻게 될까요?</div>
+        <div class="lab">
+          <div class="stage"><svg id="agarSvg" viewBox="0 0 440 290" role="img" aria-label="한천 속 이온의 이동 실험 장치"></svg><div class="legend2">질산 칼륨을 녹인 한천 · 양 끝은 구리판 · 위 구멍: 황산 구리(Ⅱ), 아래 구멍: 과망가니즈산 칼륨</div></div>
+          <div class="ctrl">
+            <div class="row"><button class="btn" id="agarPower">전원 켜기</button><button class="btn ghost small" id="agarFlip">극 바꾸기</button></div>
+            <button class="btn ghost small" id="agarReset">처음부터</button>
+            <div class="status">경과 시간 <span class="timer" id="agarTime">0</span>분 (가상)</div>
+            <div class="status" id="agarNote">구리판 왼쪽이 (−)극, 오른쪽이 (+)극에 연결되어 있어요.</div>
+          </div>
+        </div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">실험 결과</span>각 화합물의 이온과 이동 방향을 정리하세요.</div>
+        <div class="tablewrap"><table class="restab3"><thead><tr><th>화합물</th><th>양이온</th><th>음이온</th><th>색깔을 띠는 이온</th><th>색깔이 이동한 쪽</th></tr></thead><tbody id="expRes"></tbody></table></div>
+        <div class="row"><button class="btn" data-check="eres">확인</button><button class="btn ghost small" data-hint="eres" hidden>힌트</button><span class="tries" data-tries="eres"></span></div>
+        <div class="fb" data-fb="eres"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">생각 1</span>한천에 질산 칼륨을 녹이는 까닭은?</div>
+        <div class="opts" data-opt="kno3"></div>
+        <div class="row"><button class="btn small" data-check="kno3">확인</button><span class="tries" data-tries="kno3"></span></div>
+        <div class="fb" data-fb="kno3"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">생각 2</span>색깔이 없는 칼륨 이온과 황산 이온은 어떻게 되었을까?</div>
+        <div class="opts" data-opt="clear"></div>
+        <div class="row"><button class="btn small" data-check="clear">확인</button><span class="tries" data-tries="clear"></span></div>
+        <div class="fb" data-fb="clear"></div>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">결론</span>알게 된 점 — 실험 목표와 결과를 참고하여 명확하게 써 보세요.</div>
+        <textarea data-bind="exp.concl" rows="3" placeholder="파란색 구리 이온은 … 쪽으로 이동했으므로 …"></textarea>
+        <div class="row"><button class="btn ghost small" data-kw="concl">키워드 점검</button><span class="note">채점이 아니라 빠진 내용을 확인하는 기능이에요.</span></div>
+        <div class="kw" id="kw-concl" hidden></div>
+        <label class="f">더 알고 싶은 점 (질문)<textarea data-bind="exp.q" rows="2" placeholder="예: 전압을 더 높이면 이온이 더 빨리 이동할까?"></textarea></label>
+      </div>
+      <div class="q">
+        <div class="qt"><span class="n">R&amp;D 최종 검증</span>우리 제품의 성능 검증</div>
+        <div class="box" id="teamVerify"></div>
+        <textarea data-bind="exp.rd" rows="3" placeholder="예: 우리 세제를 녹인 물은 간이 전기 전도계에 불이 들어왔다. 물에 녹아 이온으로 나누어지는 성분이 들어 있다는 뜻이다."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- output -->
+  <section class="sheet" id="sec-out">
+    <div class="sheet-h"><span class="no">OUT</span><h2>저장·제출</h2><span class="pill">2분</span></div>
+    <div class="sheet-b">
+      <p class="lead">아래 결과지는 내가 입력한 내용으로 자동으로 만들어져요. <b>PDF로 저장</b>해서 선생님이 안내한 곳(클래스룸 등)에 제출하세요. <span id="printNote">인쇄가 필요하면 저장한 PDF를 열어 인쇄하면 됩니다.</span></p>
+      <div class="exports">
+        <button class="btn" id="pdfBtn">PDF로 저장</button>
+        <button class="btn navy" id="pngBtn">이미지로 저장</button>
+        <button class="btn navy" id="printBtn" hidden>인쇄하기</button>
+        <button class="btn ghost" id="jsonBtn">기록 파일 백업</button>
+        <label class="btn ghost" style="display:inline-flex;align-items:center">기록 불러오기<input type="file" id="jsonIn" accept=".json,application/json" hidden></label>
+        <button class="btn ghost" id="resetBtn">다른 학생으로 새로 시작</button>
+      </div>
+      <div class="fb" id="exportMsg"></div>
+      <div class="report-scroll"><div id="report"></div></div>
+      <div class="teacher-link"><button id="teacherBtn">교사용</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="savebadge" id="saveBadge">자동 저장 대기 중</div>
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+const TEACHER_PW = "8289";
+const SCHOOL = "정화중학교";
+const PREFIX = "elementlab-3:";
+const PREFIX1 = "elementlab-1:";
+const PREFIX2 = "elementlab-2:";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- element data ---------- */
+const EL_SYMS="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const EL_NAMES="수소 헬륨 리튬 베릴륨 붕소 탄소 질소 산소 플루오린 네온 나트륨 마그네슘 알루미늄 규소 인 황 염소 아르곤 칼륨 칼슘 스칸듐 타이타늄 바나듐 크로뮴 망가니즈 철 코발트 니켈 구리 아연 갈륨 저마늄 비소 셀레늄 브로민 크립톤 루비듐 스트론튬 이트륨 지르코늄 나이오븀 몰리브데넘 테크네튬 루테늄 로듐 팔라듐 은 카드뮴 인듐 주석 안티모니 텔루륨 아이오딘 제논 세슘 바륨 란타넘 세륨 프라세오디뮴 네오디뮴 프로메튬 사마륨 유로퓸 가돌리늄 터븀 디스프로슘 홀뮴 어븀 툴륨 이터븀 루테튬 하프늄 탄탈럼 텅스텐 레늄 오스뮴 이리듐 백금 금 수은 탈륨 납 비스무트 폴로늄 아스타틴 라돈 프랑슘 라듐 악티늄 토륨 프로트악티늄 우라늄 넵투늄 플루토늄 아메리슘 퀴륨 버클륨 캘리포늄 아인슈타이늄 페르뮴 멘델레븀 노벨륨 로렌슘 러더포듐 더브늄 시보귬 보륨 하슘 마이트너륨 다름슈타튬 뢴트게늄 코페르니슘 니호늄 플레로븀 모스코븀 리버모륨 테네신 오가네손".split(" ");
+const NONMETALS=["H","He","C","N","O","F","Ne","P","S","Cl","Ar","Se","Br","Kr","I","Xe","Rn"];
+const METALLOIDS=["B","Si","Ge","As","Sb","Te"];
+const ELEMENTS = EL_SYMS.map((sym,i)=>{
+  const z=i+1;let row,col;
+  if(z<=2){row=1;col=z===1?1:18;}
+  else if(z<=18){const k=(z-3)%8;row=z<=10?2:3;col=k<2?k+1:k+11;}
+  else if(z<=54){row=z<=36?4:5;col=(z<=36?z-18:z-36);}
+  else if(z>=57&&z<=71){row=9;col=z-57+4;}
+  else if(z>=89&&z<=103){row=10;col=z-89+4;}
+  else{const base=z<=86?54:86;row=z<=86?6:7;const k=z-base;col=k<=2?k:k-14;}
+  return [z,sym,EL_NAMES[i],row,col];
+});
+function elKind(sym,z){if(z>=113)return "unknown";return NONMETALS.includes(sym)?"nonmetal":METALLOIDS.includes(sym)?"metalloid":"metal";}
+const SYM2Z = Object.fromEntries(EL_SYMS.map((s,i)=>[s,i+1]));
+const nameOf = s => EL_NAMES[SYM2Z[s]-1] || s;
+function gp(z){const e=ELEMENTS[z-1];const r=e[3],c=e[4];if(r>=9)return {p:r===9?6:7,g:3,f:true};return {p:r,g:c,f:false};}
+const KIND_KO={metal:"금속",nonmetal:"비금속",metalloid:"준금속",unknown:"성질이 아직 잘 알려지지 않음"};
+const SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","−":"⁻","-":"⁻"};
+const supStr = s => [...String(s)].map(c=>SUP[c]||c).join("");
+const subStr = s => String(s).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+const fmtF = f => esc(f).replace(/(\d+)/g,"<sub>$1</sub>");
+function chargeStr(q){if(!q)return "";const a=Math.abs(q);return (a>1?a:"")+(q>0?"+":"−");}
+
+/* ---------- content data ---------- */
+const HUNT=[["2주기 17족 원소","F"],["원자 번호가 19인 원소","K"],["3주기 18족 원소","Ar"],["양성자 12개, 전자 12개인 원자","Mg"],["1족에 있지만 금속이 아닌 원소","H"]];
+const FAM=[["은백색 광택을 띠는 금속이다.","g1"],["칼로 쉽게 자를 수 있을 만큼 무르다.","g1"],["물과 격렬하게 반응하여 수소 기체가 생긴다.","g1"],["공기 중의 산소와 잘 반응해 기름 속에 보관한다.","g1"],["상온에서 기체 상태로 존재한다.","g18"],["다른 물질과 거의 반응하지 않는다.","g18"],["광고용 네온사인에 쓰인다.","g18"],["전구 속이나 고문서 보관용 기체로 쓰인다.","g18"]];
+const OPT={
+  gsame:{opts:["같은 족 원소는 화학적 성질이 비슷하기 때문에","같은 족 원소는 원자 번호가 같기 때문에","같은 족 원소는 질량이 같기 때문에","같은 족 원소는 모두 기체이기 때문에"],ans:0},
+  mdef:{opts:["성질","색깔","질량","온도"],ans:0},
+  pwhy:{opts:["분자를 이루는 원자의 수가 다르기 때문에","분자를 이루는 원자의 종류가 다르기 때문에","분자의 색깔이 다르기 때문에","원자의 크기가 변하기 때문에"],ans:0},
+  force:{opts:["서로 다른 종류의 전하끼리 끌어당기는 힘(인력)이 작용하기 때문에","같은 종류의 전하끼리 끌어당기는 힘이 작용하기 때문에","(−)극 쪽 용액이 더 무겁기 때문에","물이 (−)극 쪽으로 흐르기 때문에"],ans:0},
+  kno3:{opts:["한천 속에 이온이 있어야 전류가 잘 흐르기 때문에","이온의 색깔을 더 진하게 만들려고","한천을 더 빨리 굳게 하려고","이온이 움직이지 못하게 하려고"],ans:0},
+  clear:{opts:["색깔이 없어 보이지 않을 뿐, 칼륨 이온은 (−)극, 황산 이온은 (+)극으로 이동한다.","전하를 띠지 않아서 움직이지 않는다.","한천에 녹아서 사라진다.","둘 다 (+)극 쪽으로 이동한다."],ans:0}
+};
+const PAIRS=[[["산소","O2","우리가 숨 쉴 때 필요한 기체"],["오존","O3","살균 작용, 자외선 차단"]],[["물","H2O","마실 수 있는 액체"],["과산화 수소","H2O2","상처 소독약"]],[["일산화 탄소","CO","색·냄새가 없는 유독 기체"],["이산화 탄소","CO2","탄산음료 속 거품"]]];
+const MOLG={O2:[["O",-13,0],["O",13,0]],O3:[["O",-24,10],["O",0,-6],["O",24,10]],H2O:[["H",-22,12],["H",22,12],["O",0,-2]],H2O2:[["H",-38,-10],["H",38,10],["O",-12,0],["O",12,0]],CO:[["C",-12,0],["O",12,0]],CO2:[["O",-25,0],["O",25,0],["C",0,0]]};
+const ATOM_STYLE={H:["#ffffff",9,"#1a1433"],O:["#e0533d",12.5,"#fff"],N:["#2c7be5",12.5,"#fff"],C:["#2b2540",12.5,"#fff"],Cl:["#2fa35f",14,"#fff"]};
+const KIT_ATOMS=["H","C","N","O","Cl"];
+const KIT_NAMES={H:"수소",C:"탄소",N:"질소",O:"산소",Cl:"염소"};
+const KIT_T=[["물","H2O"],["암모니아","NH3"],["이산화 탄소","CO2"],["메테인","CH4"]];
+const VAL={H:1,C:4,N:3,O:2,Cl:1};
+const IONATOMS=["H","Li","Na","K","Mg","Ca","O","F","Cl","S"];
+const METAL_I=["Li","Na","K","Mg","Ca"];
+const GOALS=[["H",0],["Na",10],["Mg",10],["O",10],["Cl",18]];
+const ANAME={O:"산화 이온",F:"플루오린화 이온",Cl:"염화 이온",S:"황화 이온",H:"수소화 이온"};
+const NTAB=[["원자핵 전하량",[11,11,8,8]],["전자 수",[11,10,8,10]],["전자 총전하량",[-11,-10,-8,-10]],["전하량의 합",[0,1,0,-2]]];
+const CAT_N=[["H⁺",["수소이온"]],["Li⁺",["리튬이온"]],["Na⁺",["나트륨이온"]],["K⁺",["칼륨이온"]],["Ag⁺",["은이온"]],["Mg²⁺",["마그네슘이온"]],["Ca²⁺",["칼슘이온"]],["Pb²⁺",["납이온"]],["Cu²⁺",["구리이온","구리(Ⅱ)이온"]],["Ba²⁺",["바륨이온"]]];
+const AN_N=[["F⁻",["플루오린화이온","플루오르화이온"]],["Cl⁻",["염화이온"]],["I⁻",["아이오딘화이온","요오드화이온"]],["O²⁻",["산화이온"]],["S²⁻",["황화이온"]],["OH⁻",["수산화이온"]],["NO₃⁻",["질산이온"]],["CO₃²⁻",["탄산이온"]],["SO₄²⁻",["황산이온"]],["MnO₄⁻",["과망가니즈산이온","과망간산이온"]]];
+const PCAT=[["K⁺","K",1],["Na⁺","Na",1],["Mg²⁺","Mg",2],["Ca²⁺","Ca",2],["Pb²⁺","Pb",2],["Cu²⁺","Cu",2],["Al³⁺","Al",3]];
+const PAN=[["Cl⁻","Cl",-1],["I⁻","I",-1],["OH⁻","OH",-1],["NO₃⁻","NO3",-1],["O²⁻","O",-2],["SO₄²⁻","SO4",-2],["CO₃²⁻","CO3",-2]];
+const CTAB=[["K⁺","Cl⁻",[1,1],"KCl",["염화칼륨"]],["Mg²⁺","Cl⁻",[1,2],"MgCl2",["염화마그네슘"]],["Pb²⁺","I⁻",[1,2],"PbI2",["아이오딘화납","요오드화납"]],["Ca²⁺","SO₄²⁻",[1,1],"CaSO4",["황산칼슘"]],["Cu²⁺","OH⁻",[1,2],"Cu(OH)2",["수산화구리","수산화구리(Ⅱ)"]]];
+const RD6_CPS=["수산화 칼륨(KOH)","염화 나트륨(NaCl)","수산화 나트륨(NaOH)","탄산 칼슘(CaCO3)","차아염소산 나트륨(NaClO)","탄산수소 나트륨(NaHCO3)","황산 구리(Ⅱ)(CuSO4)","염화 칼슘(CaCl2)","리튬 인산철(LiFePO4)","글리세린(C3H8O3)","설탕(C12H22O11)","젖산(C3H6O3)","포도당(C6H12O6)"];
+const SOLS={
+  water:{n:"증류수",ion:0,col:"#d8ebfb",kind:"none",ions:"물 분자만 있음"},
+  drink:{n:"이온 음료",ion:.55,col:"#d4e8ff",kind:"ion",ions:"Na⁺, K⁺, Cl⁻ 등"},
+  nacl:{n:"염화 나트륨 수용액",ion:1,col:"#dcecf8",kind:"ion",ions:"Na⁺, Cl⁻"},
+  sugar:{n:"설탕 수용액",ion:0,col:"#f3eedc",kind:"mol",ions:"설탕 분자"},
+  soap:{n:"비눗물",ion:.45,col:"#efeaf6",kind:"ion",ions:"Na⁺(또는 K⁺), 비누 음이온"},
+  tap:{n:"수돗물",ion:.15,col:"#dfeaf6",kind:"ion",ions:"Ca²⁺, Mg²⁺, Cl⁻ 등 (아주 조금)"},
+  starch:{n:"녹말물",ion:0,col:"#f1eee5",kind:"mol",ions:"녹말 분자"}
+};
+const BASIC=["water","drink","nacl","sugar"], TEAMSOL=["soap","tap","starch"];
+const CANS={water:"✕",drink:"○",nacl:"○",sugar:"✕"};
+const SENT=[
+  ["증류수는 전기가",["통하지 않고","통하고"],0],["이온 음료는 전기가",["통하는","통하지 않는"],0],["것을 보아",["이온","분자","원자"],0],["이 들어 있는 용액은 전기가 통한다.<br>염화 나트륨 수용액은 전기가",["통하고","통하지 않고"],0],["설탕 수용액은 전기가",["통하지 않는","통하는"],0],["것을 보아",["염화 나트륨 수용액","설탕 수용액"],0],["에도",["이온","분자"],0],["이 들어 있다는 것을 알 수 있다."]
+];
+const EMETHOD=["증류수에 한천 가루와 질산 칼륨을 넣고 끓여 한천 용액을 만든다.","페트리 접시 양 끝에 구리판을 놓고 한천 용액을 부어 굳힌다.","황산 구리(Ⅱ)와 과망가니즈산 칼륨을 각각 증류수에 조금씩 녹인다.","굳은 한천 가운데에 구멍 두 개를 내고 두 용액을 2~3방울씩 떨어뜨린다.","양 끝 구리판에 직류 전원 장치(12 V)를 연결하고 변화를 관찰한다."];
+const EXPROWS=[["kmno4","과망가니즈산 칼륨 (보라색)",{cat:"K⁺",an:"MnO₄⁻",col:"음이온",dir:"(+)극"}],["cuso4","황산 구리(Ⅱ) (파란색)",{cat:"Cu²⁺",an:"SO₄²⁻",col:"양이온",dir:"(−)극"}]];
+const EXPOPT={cat:["K⁺","Cu²⁺","Na⁺"],an:["MnO₄⁻","SO₄²⁻","NO₃⁻"],col:["양이온","음이온"],dir:["(+)극","(−)극","이동하지 않음"]};
+const HINTS={
+  ptdef:"원자의 종류를 결정하는 입자는 원자핵 속에 있고, (+)전하를 띠어요. 원자는 전기적으로 중성이라 그 수만큼 전자가 있어요.",
+  ptdef2:"성질이 비슷한 원소는 위아래로 늘어서 있어요. 표를 보고 족과 주기의 마지막 번호를 세어 보세요.",
+  hunt:"‘○주기 ○족’은 ○번째 가로줄과 ○번째 세로줄이 만나는 칸이에요. 위의 ‘2주기’, ‘17족’ 버튼으로 강조해 보세요.",
+  fam:"1족(리튬, 나트륨, 칼륨)은 반응을 아주 잘하는 금속이고, 18족(헬륨, 네온, 아르곤)은 거의 반응하지 않는 기체예요.",
+  rd4:"1족 원소는 물·산소와 잘 반응하고, 18족 원소는 거의 반응하지 않아요. 같은 원소를 두 번 고르지 않았는지 확인하세요.",
+  msort:"헬륨·네온처럼 원자 1개가 독립되어 있거나 구리·철처럼 원자가 줄지어 배열된 물질은 ‘원자로 이루어진 물질’이에요.",
+  iondef:"양이온은 (−)전하를 띠는 전자를 잃어서 (+)가 많아진 입자예요. 이온이 될 때 움직이는 것은 전자뿐이에요.",
+  ntab:"원자핵의 전하량은 변하지 않아요. 전자 1개의 전하는 −1이므로 전자 총전하량 = −(전자 수), 전하량의 합 = 원자핵 전하량 + 전자 총전하량이에요.",
+  inames:"양이온은 ‘원소 이름 + 이온’, 음이온은 ‘원소 이름 + 화 이온’(염소 → 염화 이온)이에요. OH⁻, NO₃⁻, CO₃²⁻, SO₄²⁻, MnO₄⁻는 고유한 이름이 있어요.",
+  ctab:"전하의 합이 0이 되도록 개수비를 정해요. Mg²⁺ 1개에는 Cl⁻ 2개가 필요해요. 이름은 음이온 → 양이온 순서로 읽어요(염화 마그네슘). 다원자 이온이 2개 이상이면 괄호!",
+  s7def:"이온이 들어 있는 용액만 전기가 통해요. 다른 종류의 전하끼리는 끌어당겨요.",
+  emethod:"한천 판을 먼저 만들고(①②), 시료를 준비해 떨어뜨린 뒤(③④), 마지막에 전원을 연결해요(⑤).",
+  eres:"가상 실험에서 보라색과 파란색이 각각 어느 구리판 쪽으로 움직였는지 다시 확인하세요. (−)극으로 가는 것은 양이온이에요."
+};
+const KW={concl:[["파란색·구리 이온",/파란|구리/],["보라색·과망가니즈산 이온",/보라|과망가니즈|과망간/],["(+)극",/\(\+\)|\+\s*극|양극/],["(−)극",/\(-\)|\(−\)|-\s*극|−\s*극|음극/],["양이온·음이온",/양이온|음이온/],["전하",/전하/]]};
+
+/* ---------- state ---------- */
+function blank(){return {
+  info:{grade:"2",cls:"",num:"",name:"",team:"",confirmed:false},
+  lab:{name:"",area:"",product:"",els:[],cps:[],coreZ:"",imported:false},
+  pt:{hunt:{},cur:0,sel:""},
+  rd4:{z:"",rows:[{z:"",prop:"",w:"",o:""},{z:"",prop:"",w:"",o:""},{z:"",prop:"",w:"",o:""},{z:"",prop:"",w:"",o:""}],pick:"",why:""},
+  pairs:{},kit:{H:0,C:0,N:0,O:0,Cl:0},kitSel:"H2O",kitDone:{},
+  rdm:{prop:"",name:"",desc:"",c:{H:0,C:0,N:0,O:0,Cl:0}},
+  ion:{sym:"Na",e:11,made:{}},ntab:{},inames:{},
+  ctab:{r0:{a:"",b:"",f:"",n:""},r1:{a:"",b:"",f:"",n:""},r2:{a:"",b:"",f:"",n:""},r3:{a:"",b:"",f:"",n:""},r4:{a:"",b:"",f:"",n:""}},
+  rd6:{cp:"",formula:"",cat:"",catc:"",an:"",anc:"",none:false,desc:""},
+  cond:{sol:"water",dip:false,rinsed:true,tested:[],res:{water:"",drink:"",nacl:"",sugar:""},team:"",teamObs:""},
+  s7:{sel:{},common:"",hand:""},
+  exp:{members:"",h1:"",h2:"",hy:"",sim:false,res:{kmno4:{cat:"",an:"",col:"",dir:""},cuso4:{cat:"",an:"",col:"",dir:""}},concl:"",q:"",rd:""},
+  ans:{},dnd:{},solved:{},tries:{},
+  savedAt:""
+};}
+let S = blank();
+let dirty=false, storageOK=true, currentKey=null;
+function merge(base, src){
+  if(!src || typeof src!=="object") return base;
+  for(const k of Object.keys(base)){
+    if(!(k in src)) continue;
+    if(base[k] && typeof base[k]==="object" && !Array.isArray(base[k]) && Object.keys(base[k]).length) base[k]=merge(base[k],src[k]);
+    else base[k]=src[k];
+  }
+  return base;
+}
+function getP(p){return p.split(".").reduce((o,k)=>o==null?undefined:o[k],S);}
+function setP(p,v){const ks=p.split(".");let o=S;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]={};o=o[ks[i]];}o[ks[ks.length-1]]=v;}
+function sGet(k){try{return localStorage.getItem(k);}catch(e){storageOK=false;return null;}}
+function sSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){storageOK=false;return false;}}
+function sDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function idPart(){const i=S.info;return [i.grade,i.cls,i.num,String(i.name).trim()].join("-");}
+function keyFor(){return PREFIX+idPart();}
+function save(force){
+  if(!dirty && !force) return;
+  if(!S.info.confirmed) return;
+  S.savedAt=new Date().toLocaleTimeString("ko-KR",{hour12:false});
+  currentKey=keyFor();
+  const ok=sSet(currentKey,JSON.stringify(S))&&sSet(PREFIX+"last",currentKey);
+  if(ok){dirty=false;$("#saveBadge").textContent="자동 저장됨 "+S.savedAt;}
+  else{$("#saveBadge").textContent="저장이 막혀 있어요";$("#storageWarn").hidden=false;}
+}
+function markDirty(){dirty=true;clearTimeout(markDirty.t);markDirty.t=setTimeout(()=>save(),1500);refresh();}
+setInterval(()=>save(),20000);
+window.addEventListener("beforeunload",()=>save());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
+function net(){const on=navigator.onLine;const b=$("#net");b.textContent=on?"온라인":"오프라인 · 작성은 계속 저장돼요";b.classList.toggle("off",!on);}
+window.addEventListener("online",net);window.addEventListener("offline",net);net();
+
+/* ---------- binding ---------- */
+function fillBinds(){$$("[data-bind]").forEach(el=>{const v=getP(el.dataset.bind);if(v!==undefined&&v!==null&&el.value!==String(v))el.value=v;});}
+document.addEventListener("input",e=>{const el=e.target.closest("[data-bind]");if(!el||el.tagName==="SELECT")return;setP(el.dataset.bind,el.value);
+  const b=el.dataset.bind;if(b.startsWith("rd6."))renderRd6Preview();if(b.startsWith("rdm."))renderKit("rdm");
+  if(el.classList.contains("right")||el.classList.contains("wrong"))el.classList.remove("right","wrong");markDirty();});
+document.addEventListener("change",e=>{const el=e.target.closest("select[data-bind]");if(!el)return;const b=el.dataset.bind;setP(b,el.value);el.classList.remove("right","wrong");
+  if(b==="rd4.z"){const g=+S.rd4.z?gp(+S.rd4.z).g:0;S.rd4.rows.forEach(r=>{if(r.z&&gp(+r.z).g!==g)r.z="";});delete S.solved.rd4;renderRd4();}
+  else if(b.startsWith("rd4.rows")){renderRd4();}
+  else if(b==="rd6.cp"){const m=el.value.match(/\(([^()]*(?:\([^()]*\))?[^()]*)\)$/);if(m&&!S.rd6.formula){S.rd6.formula=m[1];fillBinds();}renderRd6Preview();}
+  else if(b.startsWith("rd6."))renderRd6Preview();
+  else if(b.startsWith("cond.res"))renderCondRes();
+  markDirty();});
+
+/* ---------- formula helpers ---------- */
+function norm(f){return String(f||"").replace(/[₀-₉]/g,c=>String("₀₁₂₃₄₅₆₇₈₉".indexOf(c))).replace(/\s+/g,"");}
+function parseFormula(f){
+  const s=norm(f);if(!s)return null;let i=0;
+  function group(){const out={};while(i<s.length){const ch=s[i];
+      if(ch==="("){i++;const g=group();if(s[i]!==")")return null;i++;const n=num();for(const k in g)out[k]=(out[k]||0)+g[k]*n;}
+      else if(ch===")")break;
+      else if(/[A-Z]/.test(ch)){let sym=ch;i++;if(i<s.length&&/[a-z]/.test(s[i])){sym+=s[i];i++;}if(!(sym in SYM2Z))return null;const n=num();out[sym]=(out[sym]||0)+n;}
+      else return null;}
+    return out;}
+  function num(){let t="";while(i<s.length&&/\d/.test(s[i])){t+=s[i];i++;}return t?parseInt(t,10):1;}
+  if(/^\d/.test(s))return null;
+  const r=group();if(!r||i!==s.length||!Object.keys(r).length)return null;return r;
+}
+const nn=s=>String(s||"").replace(/\s+/g,"").replace(/\(II\)|\(2\)|\(ll\)/g,"(Ⅱ)");
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+/* ---------- info + import ---------- */
+(function(){
+  const c=$("#i-cls");for(let i=1;i<=12;i++)c.insertAdjacentHTML("beforeend",`<option value="${i}">${i}반</option>`);
+  const t=$("#i-team");for(let i=1;i<=8;i++)t.insertAdjacentHTML("beforeend",`<option value="${i}">${i}모둠</option>`);
+})();
+function importPrev(){
+  let got=false;
+  const r2=sGet(PREFIX2+idPart());
+  if(r2){try{const d=JSON.parse(r2);const L=d.lab||{};
+    ["name","area","product"].forEach(k=>{if(!S.lab[k])S.lab[k]=L[k]||"";});
+    if(!S.lab.els.length)S.lab.els=L.els||[];if(!S.lab.cps.length)S.lab.cps=L.cps||[];
+    if(d.my&&d.my.z&&!S.lab.coreZ)S.lab.coreZ=String(d.my.z);
+    if(!S.info.team&&d.info&&d.info.team)S.info.team=d.info.team;got=true;}catch(e){}}
+  const r1=sGet(PREFIX1+idPart());
+  if(r1){try{const d=JSON.parse(r1);
+    const area=d.s0&&d.s0.area==="우리 팀만의 아이디어"?(d.s0.custom||""):(d.s0&&d.s0.area)||"";
+    if(!S.lab.name)S.lab.name=(d.lab&&d.lab.name)||"";if(!S.lab.area)S.lab.area=area;
+    if(!S.lab.product)S.lab.product=(d.rd&&d.rd.product)||"";
+    if(!S.lab.els.length)S.lab.els=(d.rd&&d.rd.els)||[];if(!S.lab.cps.length)S.lab.cps=(d.rd&&d.rd.cps)||[];
+    if(!S.info.team&&d.info&&d.info.team)S.info.team=d.info.team;got=true;}catch(e){}}
+  if(got){S.lab.imported=true;
+    if(!S.rd4.z){const z=+S.lab.coreZ||(S.lab.els.map(s=>SYM2Z[s]).find(z=>z&&z<=56)||0);if(z)S.rd4.z=String(z);}}
+  return got;
+}
+$("#startBtn").addEventListener("click",()=>{
+  const i=S.info;
+  if(!i.cls||!i.num||!String(i.name).trim()||!i.team){$("#infoMsg").textContent="반, 번호, 이름, 모둠을 모두 입력해 주세요.";return;}
+  const k=keyFor();const existing=sGet(k);let m="";
+  if(existing&&k!==currentKey){try{S=merge(blank(),JSON.parse(existing));}catch(e){}m="이전에 저장된 3차시 기록을 불러왔어요. ";}
+  S.info.confirmed=true;currentKey=k;
+  if(importPrev())m+="1·2차시 연구소 정보를 불러왔어요.";
+  $("#infoMsg").textContent=m;
+  renderAll();save(true);
+  setTimeout(()=>document.getElementById("sec-pt").scrollIntoView({behavior:"smooth"}),150);
+});
+function renderLab(){
+  $("#labBox").hidden=!S.info.confirmed;
+  $("#importTitle").textContent=S.lab.imported?"1·2차시에서 불러온 우리 연구소 정보 (고칠 수 있어요)":"우리 연구소 정보 (지난 기록이 없으면 직접 입력하세요)";
+  const els=S.lab.els.map(s=>`${nameOf(s)}(${s})`).join(", "),cps=S.lab.cps.join(", ");
+  const core=+S.lab.coreZ?` · 2차시 핵심 원소: ${EL_NAMES[S.lab.coreZ-1]}(${EL_SYMS[S.lab.coreZ-1]})`:"";
+  $("#labEls").textContent=(els||cps||core)?`사용 원소: ${els||"없음"} · 사용 화합물: ${cps||"없음"}${core}`:"";
+}
+
+/* ---------- generic DnD ---------- */
+const DND = {};
+function makeDnD(key, root, cards, answer, opts={}){
+  const d={key,root,cards,answer,bank:root.querySelector("[data-bank]"),zones:{},locked:false,sel:null};
+  root.querySelectorAll("[data-zone]").forEach(z=>{d.zones[z.dataset.zone]={el:z,multi:z.hasAttribute("data-multi"),holder:z.querySelector(".in")||z};});
+  root.dataset.dnd=key;
+  DND[key]=d;
+  return d;
+}
+function placement(key){if(!S.dnd[key])S.dnd[key]={};return S.dnd[key];}
+function renderDnD(key){
+  const d=DND[key], pl=placement(key);
+  d.bank.innerHTML="";Object.values(d.zones).forEach(z=>z.holder.innerHTML="");
+  d.cards.forEach(c=>{
+    const el=document.createElement("span");el.className="card";el.textContent=c.label;el.dataset.card=c.id;el.tabIndex=0;el.setAttribute("role","button");
+    const zid=pl[c.id];(zid && d.zones[zid]?d.zones[zid].holder:d.bank).appendChild(el);
+  });
+  d.locked=!!S.solved[key];
+  d.root.classList.toggle("locked-dnd",d.locked);
+  if(d.locked)Object.entries(d.zones).forEach(([zid,z])=>z.el.classList.add("right"));
+}
+function moveCard(key,cardId,zoneId){
+  const d=DND[key],pl=placement(key);
+  if(d.locked)return;
+  if(zoneId && !d.zones[zoneId].multi){
+    const occ=Object.keys(pl).find(c=>pl[c]===zoneId && c!==cardId);
+    if(occ){ if(pl[cardId]) pl[occ]=pl[cardId]; else delete pl[occ]; }
+  }
+  if(zoneId)pl[cardId]=zoneId;else delete pl[cardId];
+  Object.values(d.zones).forEach(z=>z.el.classList.remove("wrong"));
+  d.sel=null;renderDnD(key);markDirty();
+}
+// pointer handling (shared)
+let drag=null;
+document.addEventListener("pointerdown",e=>{
+  const card=e.target.closest(".card");if(!card)return;
+  const root=card.closest("[data-dnd]");if(!root)return;const d=DND[root.dataset.dnd];if(d.locked)return;
+  drag={key:d.key,card,id:card.dataset.card,x:e.clientX,y:e.clientY,moved:false,ghost:null,pid:e.pointerId};
+  try{card.setPointerCapture(e.pointerId);}catch(_){}
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+  e.preventDefault();
+  if(!drag.moved){drag.moved=true;drag.ghost=drag.card.cloneNode(true);drag.ghost.classList.add("drag-ghost");document.body.appendChild(drag.ghost);drag.card.classList.add("dragging");}
+  drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+  $$(".slot.hover,.bin.hover").forEach(z=>z.classList.remove("hover"));
+  const z=zoneAt(e.clientX,e.clientY,drag.key);if(z&&z.el)z.el.classList.add("hover");
+});
+function zoneAt(x,y,key){
+  if(drag&&drag.ghost)drag.ghost.style.display="none";
+  const t=document.elementFromPoint(x,y);
+  if(drag&&drag.ghost)drag.ghost.style.display="";
+  if(!t)return null;const root=t.closest("[data-dnd]");if(!root||root.dataset.dnd!==key)return null;
+  const z=t.closest("[data-zone]");if(z)return {id:z.dataset.zone,el:z};
+  if(t.closest("[data-bank]"))return {id:null,el:null,bank:true};
+  return null;
+}
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.pid)return;
+  const dr=drag;drag=null;
+  $$(".slot.hover,.bin.hover").forEach(z=>z.classList.remove("hover"));
+  if(dr.moved){
+    const z=zoneAt(e.clientX,e.clientY,dr.key);
+    dr.ghost.remove();dr.card.classList.remove("dragging");
+    if(z)moveCard(dr.key,dr.id,z.id);
+  }else{
+    const d=DND[dr.key];
+    if(d.sel===dr.id){d.sel=null;dr.card.classList.remove("sel");}
+    else{$$(`[data-dnd="${dr.key}"] .card.sel`).forEach(c=>c.classList.remove("sel"));d.sel=dr.id;dr.card.classList.add("sel");}
+  }
+}
+document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",e=>{if(drag&&drag.ghost){drag.ghost.remove();drag.card.classList.remove("dragging");}drag=null;});
+document.addEventListener("click",e=>{
+  if(e.target.closest(".card"))return;
+  const root=e.target.closest("[data-dnd]");if(!root)return;const d=DND[root.dataset.dnd];if(!d.sel||d.locked)return;
+  const z=e.target.closest("[data-zone]");if(z){moveCard(d.key,d.sel,z.dataset.zone);return;}
+  if(e.target.closest("[data-bank]"))moveCard(d.key,d.sel,null);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;const card=e.target.closest&&e.target.closest(".card");if(!card)return;e.preventDefault();
+  const root=card.closest("[data-dnd]");const d=DND[root.dataset.dnd];if(d.locked)return;
+  // keyboard: select, then cycle into next empty zone
+  const zids=Object.keys(d.zones);const pl=placement(d.key);const cur=pl[card.dataset.card];
+  const idx=cur?zids.indexOf(cur)+1:0; moveCard(d.key,card.dataset.card, idx<zids.length?zids[idx]:null);
+});
+function checkDnD(key){
+  const d=DND[key],pl=placement(key);let ok=true;
+  const lab=id=>{const c=d.cards.find(x=>x.id===id);return c?c.label:id;};
+  Object.entries(d.zones).forEach(([zid,z])=>{
+    const want=d.answer[zid].map(lab).sort().join("|");
+    const got=Object.keys(pl).filter(c=>pl[c]===zid).map(lab).sort().join("|");
+    z.el.classList.remove("wrong","right");void z.el.offsetWidth;
+    if(want!==got){ok=false;z.el.classList.add("wrong");}
+  });
+  return ok;
+}
+function seeded(arr,seed){let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;const b=arr.slice();for(let i=b.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;}
+const mk=(arr,p)=>arr.map((l,i)=>({id:p+i,label:l}));
+function buildDnDs(){
+  const seed=keyFor();
+  makeDnD("ptdef",$("#q-ptdef"),seeded(mk(["양성자 수","원자 번호","양성자 수","전자 수","중성자 수","질량"],"p"),seed+"a"),{a1:["p0"],a2:["p1"],a3:["p2"],a4:["p3"]});
+  makeDnD("ptdef2",$("#q-ptdef2"),seeded(mk(["세로줄","18","화학적 성질","7","가로줄","8","원자 번호"],"s"),seed+"b"),{b1:["s0"],b2:["s1"],b3:["s2"],b4:["s3"]});
+  makeDnD("fam",$("#q-fam"),seeded(mk(FAM.map(f=>f[0]),"f"),seed+"c"),{g1:["f0","f1","f2","f3"],g18:["f4","f5","f6","f7"]});
+  makeDnD("msort",$("#q-msort"),seeded(mk(["헬륨","네온","구리","철","물","산소","이산화 탄소","암모니아"],"m"),seed+"d"),{atom:["m0","m1","m2","m3"],mol:["m4","m5","m6","m7"]});
+  makeDnD("iondef",$("#q-iondef"),seeded(mk(["중성","전하","잃어","＞","얻어","＜","변하지 않는다","＝","변한다"],"i"),seed+"e"),{c1:["i0"],c2:["i1"],c3:["i2"],c4:["i3"],c5:["i4"],c6:["i5"],c7:["i6"]});
+  makeDnD("s7def",$("#q-s7def"),seeded(mk(["양이온","음이온","이온화","분자","(−)극","(+)극","전류","원자"],"t"),seed+"f"),{d1:["t0"],d2:["t1"],d3:["t2"],d4:["t3"],d5:["t4"],d6:["t5"],d7:["t6"]});
+  makeDnD("ifmove",$("#q-ifmove"),seeded(mk(["나트륨 이온 Na⁺","염화 이온 Cl⁻","양이온","음이온"],"v"),seed+"g"),{toPos:["v1","v3"],toNeg:["v0","v2"]});
+  $("#eMethodChain").innerHTML=EMETHOD.map((c,i)=>`<div class="crow"><b>${i+1}</b><span class="slot" data-zone="o${i+1}"></span></div>`).join("");
+  makeDnD("emethod",$("#q-emethod"),seeded(mk(EMETHOD,"e"),seed+"h"),Object.fromEntries(EMETHOD.map((c,i)=>["o"+(i+1),["e"+i]])));
+}
+
+/* ---------- options ---------- */
+function renderOpts(){
+  $$("[data-opt]").forEach(box=>{const k=box.dataset.opt,o=OPT[k],cur=S.ans[k],solved=S.solved[k];
+    const order=seeded(o.opts.map((t,i)=>i),keyFor()+k);
+    box.innerHTML=order.map(i=>`<button class="opt ${cur===i?"on":""} ${solved&&cur===i?"right":""}" data-v="${i}">${esc(o.opts[i])}</button>`).join("");});
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const k=b.closest("[data-opt]").dataset.opt;if(S.solved[k])return;S.ans[k]=+b.dataset.v;renderOpts();markDirty();});
+
+/* ---------- atom drawing ---------- */
+function shells(e){const cap=[2,8,8,8];const out=[];let r=e;for(const c of cap){if(r<=0)break;out.push(Math.min(c,r));r-=c;}if(r>0)out[out.length-1]+=r;return out;}
+function ePos(e,idx,size){const c=size/2,R=[size*.2,size*.31,size*.41,size*.49];const sh=shells(e);let k=idx;for(let si=0;si<sh.length;si++){if(k<sh[si]){const a=-Math.PI/2+k*2*Math.PI/sh[si]+(si*.3);return [c+R[si]*Math.cos(a),c+R[si]*Math.sin(a)];}k-=sh[si];}return [c,c];}
+function atomSvg(z,e,size,opt={}){
+  const c=size/2,R=[size*.2,size*.31,size*.41,size*.49];const sh=shells(e);
+  const ec=opt.ec||"#2c7be5";
+  let g=sh.map((n,si)=>`<circle cx="${c}" cy="${c}" r="${R[si]}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`+Array.from({length:n},(_,k)=>{const a=-Math.PI/2+k*2*Math.PI/n+(si*.3);return `<circle cx="${(c+R[si]*Math.cos(a)).toFixed(1)}" cy="${(c+R[si]*Math.sin(a)).toFixed(1)}" r="${size*.034}" fill="${ec}"/>`;}).join("")).join("");
+  const nuc=`<circle cx="${c}" cy="${c}" r="${size*.12}" fill="${opt.nc||"var(--accent)"}"/><text x="${c}" y="${c+size*.04}" text-anchor="middle" style="font-family:var(--f-mono);font-weight:700;font-size:${size*.1}px;fill:#fff">+${z}</text>`;
+  return g+nuc;
+}
+
+/* ---------- Step 4: periodic table ---------- */
+let HL="none";
+function hlMatch(z){const p=gp(z);if(HL==="none"||HL==="kind")return true;if(HL[0]==="g")return !p.f&&p.g===+HL.slice(1);if(HL[0]==="p")return p.p===+HL.slice(1);return true;}
+function renderPT(){
+  let html="";
+  for(let g=1;g<=18;g++)html+=`<div class="glabel" style="grid-row:1;grid-column:${g}">${g}</div>`;
+  html+=`<div class="fslot" style="grid-row:7;grid-column:3">57~71</div><div class="fslot" style="grid-row:8;grid-column:3">89~103</div>`;
+  html+=`<div class="fgap" style="grid-row:9;grid-column:1/19"></div>`;
+  html+=`<div class="flabel" style="grid-row:10;grid-column:1/4">란타넘족</div><div class="flabel" style="grid-row:11;grid-column:1/4">악티늄족</div>`;
+  const found=Object.values(S.pt.hunt);
+  ELEMENTS.forEach(([z,s,n,r,c])=>{const kind=HL==="kind"?`k-${elKind(s,z)}`:"";const dim=hlMatch(z)?"":"dim";const pick=S.pt.sel===s?"pick":"";const f=found.includes(s)?"found":"";
+    html+=`<button class="el ${kind} ${dim} ${pick} ${f}" data-el="${s}" title="${z} ${n}(${s})" style="grid-row:${r+1};grid-column:${c}"><em>${z}</em><b>${s}</b><small>${n}</small></button>`;});
+  $("#ptable").innerHTML=html;
+  $("#ptLegend").hidden=HL!=="kind";
+  $$("#ptools button").forEach(b=>b.classList.toggle("on",b.dataset.hl===HL));
+}
+function renderPtInfo(){
+  const s=S.pt.sel;if(!s){$("#ptInfo").innerHTML=`<p class="note" style="margin:0">주기율표에서 원소를 누르면 여기에 정보가 나타나요.</p>`;return;}
+  const z=SYM2Z[s],p=gp(z),k=elKind(s,z);
+  $("#ptInfo").innerHTML=`<div class="bigtile"><em>${z}</em><b>${s}</b><small>${esc(nameOf(s))}</small></div>
+  <dl><dt>원자 번호</dt><dd>${z}</dd><dt>양성자 수</dt><dd>${z}개</dd><dt>전자 수</dt><dd>${z}개</dd><dt>족</dt><dd>${p.f?(p.p===6?"3족 · 란타넘족":"3족 · 악티늄족"):p.g+"족"}</dd><dt>주기</dt><dd>${p.p}주기</dd><dt>분류</dt><dd>${KIND_KO[k]}</dd></dl>
+  ${z<=20?`<div class="sv"><svg viewBox="0 0 150 150" aria-label="${esc(nameOf(s))} 원자 모형">${atomSvg(z,z,150)}</svg><div class="note">원자 모형<br>(전자 껍질은 심화)</div></div>`:""}`;
+}
+function renderHunt(){
+  const cur=S.pt.cur;
+  $("#hunt").innerHTML=HUNT.map(([q,a],i)=>{const ok=S.pt.hunt[i];return `<div class="ht ${ok?"ok":""} ${!ok&&i===cur?"cur":""}"><b>${i+1}</b><span>${esc(q)}</span><span class="a">${ok?esc(nameOf(a))+" "+a+" ✓":(i===cur?"찾는 중…":"")}</span></div>`;}).join("");
+}
+$("#ptable").addEventListener("click",e=>{const b=e.target.closest("[data-el]");if(!b)return;const s=b.dataset.el;S.pt.sel=s;
+  const cur=S.pt.cur;
+  if(cur<HUNT.length&&!S.solved.hunt){
+    bump("hunt");
+    if(s===HUNT[cur][1]){S.pt.hunt[cur]=s;S.pt.cur=cur+1;
+      if(S.pt.cur>=HUNT.length){S.solved.hunt=true;feedback("hunt",true,"탐정 미션 완료! 원자 번호, 족, 주기로 원소의 위치를 정확히 찾았어요.");}
+      else feedback("hunt",true,`정답! ${nameOf(s)}(${s}) 을(를) 찾았어요. 다음 미션으로!`);}
+    else{const z=SYM2Z[s],p=gp(z);feedback("hunt",false,`${nameOf(s)}(${s})은 원자 번호 ${z}, ${p.p}주기 ${p.f?"란타넘·악티늄족":p.g+"족"} 원소예요. 다시 찾아보세요.`);}
+  }
+  renderPT();renderPtInfo();renderHunt();markDirty();});
+$("#ptools").addEventListener("click",e=>{const b=e.target.closest("[data-hl]");if(!b)return;HL=b.dataset.hl;renderPT();});
+function renderDeep(){
+  $("#deepShells").innerHTML=[[3,"1족"],[11,"1족"],[19,"1족"],[2,"18족"],[10,"18족"],[18,"18족"]].map(([z,g])=>`<div><svg viewBox="0 0 110 110">${atomSvg(z,z,110)}</svg><br><b>${EL_NAMES[z-1]}</b> ${g} · 바깥 전자 ${shells(z).slice(-1)[0]}개</div>`).join("");
+}
+
+/* ---------- Step 4 R&D ---------- */
+const CORE_LIST=[...Array.from({length:56},(_,i)=>i+1),78,79,80,82];
+function groupMembers(g){return ELEMENTS.filter(([z])=>{const p=gp(z);return !p.f&&p.g===g&&z<104;}).map(e=>e[0]);}
+function renderRd4(){
+  const sel=$("#rd4-z");const mine=[...new Set([+S.lab.coreZ,...S.lab.els.map(s=>SYM2Z[s])].filter(z=>z&&z<104))];
+  let h=`<option value="">원소를 고르세요</option>`;
+  if(mine.length)h+=`<optgroup label="1·2차시에 고른 원소">${mine.map(z=>`<option value="${z}">${EL_NAMES[z-1]} (${EL_SYMS[z-1]}) · ${gp(z).g}족</option>`).join("")}</optgroup>`;
+  h+=`<optgroup label="전체 원소">${CORE_LIST.map(z=>`<option value="${z}">${z}. ${EL_NAMES[z-1]} (${EL_SYMS[z-1]})</option>`).join("")}</optgroup>`;
+  sel.innerHTML=h;sel.value=S.rd4.z||"";
+  const z=+S.rd4.z;const g=z?gp(z).g:0;const mem=g?groupMembers(g):[];
+  $("#rd4Group").innerHTML=z?`<span style="background:none;color:var(--muted);font-family:var(--f-body);font-weight:600;padding-left:0">${g}족 원소:</span>`+mem.map(m=>`<span class="${m===z?"core":""}">${EL_SYMS[m-1]}</span>`).join(""):"";
+  const opt=v=>["","○","✕"].map(o=>`<option value="${o}" ${v===o?"selected":""}>${o||"선택"}</option>`).join("");
+  const ex=`<tr class="ex"><td>예) 나트륨 Na</td><td>11</td><td>1</td><td class="wide">칼로 잘릴 만큼 무르고, 바닷물에 많아 값이 싸다</td><td>○</td><td>○</td></tr>`;
+  $("#rd4Body").innerHTML=ex+S.rd4.rows.map((r,i)=>{const rz=+r.z;
+    const so=`<option value="">${g?"선택":"핵심 원소 먼저"}</option>`+mem.map(m=>`<option value="${m}" ${rz===m?"selected":""}>${EL_NAMES[m-1]} ${EL_SYMS[m-1]}</option>`).join("");
+    return `<tr data-r4="${i}"><td><select data-bind="rd4.rows.${i}.z" ${g?"":"disabled"}>${so}</select></td><td class="mono">${rz||"–"}</td><td class="mono">${rz?gp(rz).g:"–"}</td>
+    <td class="wide"><input type="text" data-bind="rd4.rows.${i}.prop" placeholder="교과서·검색으로 조사"></td><td><select data-bind="rd4.rows.${i}.w">${opt(r.w)}</select></td><td><select data-bind="rd4.rows.${i}.o">${opt(r.o)}</select></td></tr>`;}).join("");
+  $$("#rd4Body [data-bind$='.prop']").forEach(el=>{el.value=getP(el.dataset.bind)||"";});
+  const pk=$("#rd4-pick");const cand=[...new Set([z,...S.rd4.rows.map(r=>+r.z)].filter(Boolean))];
+  pk.innerHTML=`<option value="">고르세요</option>`+cand.map(c=>`<option value="${c}">${EL_NAMES[c-1]} (${EL_SYMS[c-1]})</option>`).join("");pk.value=S.rd4.pick||"";
+}
+
+/* ---------- Step 5: molecules ---------- */
+function molSvg(atoms,scale=1,cx=60,cy=37){
+  return atoms.map(([s,x,y])=>{const st=ATOM_STYLE[s]||["#999",12,"#fff"];const r=st[1]*scale;
+    return `<circle cx="${(cx+x*scale).toFixed(1)}" cy="${(cy+y*scale).toFixed(1)}" r="${r}" fill="${st[0]}" stroke="#1a1433" stroke-opacity=".55" stroke-width="1.2"/><text x="${(cx+x*scale).toFixed(1)}" y="${(cy+y*scale+r*.36).toFixed(1)}" text-anchor="middle" style="font-family:var(--f-mono);font-weight:700;font-size:${(r*.95).toFixed(1)}px;fill:${st[2]}">${s}</text>`;}).join("");
+}
+function renderPairs(){
+  $("#pairs").innerHTML=PAIRS.map(pr=>`<div class="pair">${pr.map(([n,f,u])=>`<div class="mcell"><svg viewBox="0 0 120 74" aria-label="${esc(n)} 분자 모형">${molSvg(MOLG[f],1.25)}</svg><b>${esc(n)}</b><small>${esc(u)}</small><input type="text" data-bind="pairs.${f}" placeholder="분자식" aria-label="${esc(n)} 분자식" ${S.solved.pairs?"disabled":""}></div>`).join("")}</div>`).join("");
+  $$("#pairs input").forEach(el=>{el.value=getP(el.dataset.bind)||"";if(S.solved.pairs)el.classList.add("right");});
+}
+function kitObj(id){return id==="kit"?S.kit:S.rdm.c;}
+function kitFormula(c){return ["C","N","H","Cl","O"].filter(s=>c[s]>0).map(s=>s+(c[s]>1?c[s]:"")).join("");}
+function kitLayout(c){
+  const heavy=[];["C","N","O","Cl"].forEach(s=>{for(let i=0;i<(c[s]||0);i++)heavy.push(s);});
+  const chain=[];heavy.forEach((s,i)=>{if(i===0||i%2)chain.push(s);else chain.unshift(s);});
+  const n=chain.length,atoms=[],bonds=[],H=c.H||0;let over=false;
+  if(!n){for(let i=0;i<H;i++){atoms.push(["H",(i-(H-1)/2)*24,0]);if(i)bonds.push([(i-1-(H-1)/2)*24,0,(i-(H-1)/2)*24,0]);}return {atoms,bonds,over:H>2};}
+  const pos=chain.map((s,i)=>[(i-(n-1)/2)*38,n>1?(i%2?11:-11):0]);
+  const cap=chain.map((s,i)=>Math.max(0,VAL[s]-(n===1?0:(i===0||i===n-1?1:2))));
+  const give=chain.map(()=>0);let h=H,k=0,loops=0;
+  while(h>0){if(give[k]<cap[k]){give[k]++;h--;}k=(k+1)%n;loops++;if(loops>n*12){over=true;give[0]+=h;h=0;}}
+  const angs=(i,m)=>{
+    if(n===1)return m===1?[0]:m===2?[150,30]:m===3?[90,210,330]:m===4?[45,135,225,315]:Array.from({length:m},(_,j)=>j*360/m);
+    if(i===0)return [[180],[145,215],[180,125,235],[180,130,230,90]][Math.min(m,4)-1]||[180];
+    if(i===n-1)return [[0],[-35,35],[0,-55,55],[0,-50,50,-90]][Math.min(m,4)-1]||[0];
+    const up=pos[i][1]<0;return m===1?[up?-90:90]:[up?-128:128,up?-52:52,up?90:-90];
+  };
+  chain.forEach((s,i)=>{const m=give[i];if(!m)return;const A=angs(i,m);for(let j=0;j<m;j++){const a=(A[j%A.length]+(j>=A.length?20:0))*Math.PI/180;const hx=pos[i][0]+27*Math.cos(a),hy=pos[i][1]+27*Math.sin(a);atoms.push(["H",hx,hy]);bonds.push([pos[i][0],pos[i][1],hx,hy]);}});
+  for(let i=1;i<n;i++)bonds.push([pos[i-1][0],pos[i-1][1],pos[i][0],pos[i][1]]);
+  chain.forEach((s,i)=>atoms.push([s,pos[i][0],pos[i][1]]));
+  if(give.some((g,i)=>g>cap[i]))over=true;
+  return {atoms,bonds,over};
+}
+function renderKit(id){
+  const root=$(`[data-kitroot="${id}"]`);if(!root)return;const c=kitObj(id);
+  const total=KIT_ATOMS.reduce((a,s)=>a+(c[s]||0),0);
+  const {atoms,bonds,over}=kitLayout(c);
+  let sc=1.5;if(atoms.length){const xs=atoms.map(a=>a[1]),ys=atoms.map(a=>a[2]);const w=Math.max(...xs)-Math.min(...xs)+40,h=Math.max(...ys)-Math.min(...ys)+40;sc=Math.min(1.9,380/w,190/h);
+    const mx=(Math.max(...xs)+Math.min(...xs))/2,my=(Math.max(...ys)+Math.min(...ys))/2;atoms.forEach(a=>{a[1]-=mx;a[2]-=my;});bonds.forEach(b=>{b[0]-=mx;b[2]-=mx;b[1]-=my;b[3]-=my;});}
+  const f=kitFormula(c);
+  root.innerHTML=`<div class="kitstage"><svg viewBox="0 0 420 220" aria-label="분자 모형">${atoms.length?bonds.map(b=>`<line x1="${(210+b[0]*sc).toFixed(1)}" y1="${(110+b[1]*sc).toFixed(1)}" x2="${(210+b[2]*sc).toFixed(1)}" y2="${(110+b[3]*sc).toFixed(1)}" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>`).join("")+molSvg(atoms,sc,210,110):`<text x="210" y="115" text-anchor="middle" style="fill:var(--muted);font-size:15px">오른쪽에서 원자를 더해 보세요</text>`}</svg>
+    <div class="kf">${f?fmtF(f):"&nbsp;"}</div><div class="kitwarn">${over?"실제로는 이렇게 결합하기 어려워요. (가상 설계로는 괜찮아요)":total===1?"원자 1개는 분자가 아니에요. 원자를 더 결합해 보세요.":""}</div></div>
+    <div class="kitpal">${KIT_ATOMS.map(s=>{const st=ATOM_STYLE[s];return `<div class="ka"><i style="background:${st[0]};color:${st[2]}">${s}</i><span>${KIT_NAMES[s]}</span><button data-kit="${id}" data-a="${s}" data-d="-1" aria-label="${KIT_NAMES[s]} 빼기">−</button><output>${c[s]||0}</output><button data-kit="${id}" data-a="${s}" data-d="1" aria-label="${KIT_NAMES[s]} 더하기">＋</button></div>`;}).join("")}
+    <button class="btn ghost small" data-kitclear="${id}">모두 비우기</button></div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-kit]");if(b){const id=b.dataset.kit,c=kitObj(id);c[b.dataset.a]=Math.max(0,Math.min(12,(c[b.dataset.a]||0)+(+b.dataset.d)));renderKit(id);markDirty();return;}
+  const x=e.target.closest("[data-kitclear]");if(x){const c=kitObj(x.dataset.kitclear);KIT_ATOMS.forEach(s=>c[s]=0);renderKit(x.dataset.kitclear);markDirty();return;}
+  const t=e.target.closest("[data-kt]");if(t){S.kitSel=t.dataset.kt;renderKitTargets();markDirty();}
+});
+function renderKitTargets(){$("#kitTargets").innerHTML=`<span class="note" style="align-self:center">목표:</span>`+KIT_T.map(([n,f])=>`<button data-kt="${f}" class="${S.kitSel===f?"on":""} ${S.kitDone[f]?"ok":""}">${esc(n)} 분자</button>`).join("");}
+
+/* ---------- Step 6: ion lab ---------- */
+function ionName(sym,q){if(q>0)return nameOf(sym)+" 이온";if(q<0)return ANAME[sym]||nameOf(sym)+"화 이온";return nameOf(sym)+" 원자";}
+function renderIonLab(fly){
+  const sym=S.ion.sym,z=SYM2Z[sym],e=S.ion.e,q=z-e;
+  $("#atomPick").innerHTML=IONATOMS.map(s=>`<button class="${s===sym?"on":""} ${METAL_I.includes(s)?"metal":(s==="H"?"":"nonm")}" data-ia="${s}">${s}</button>`).join("");
+  let svg=atomSvg(z,e,280,{ec:"#2c7be5",nc:q>0?"var(--pos)":q<0?"var(--neg)":"var(--accent)"});
+  if(fly)svg+=`<circle class="eflyout" cx="${fly[0]}" cy="${fly[1]}" r="9.5" fill="#2c7be5"/>`;
+  $("#ionSvg").innerHTML=svg;
+  const tag=$("#ionTag");tag.textContent=q===0?`${sym} 원자`:sym+supStr(chargeStr(q).replace("−","-"));tag.className="tag "+(q>0?"pos":q<0?"neg":"");
+  const odd=(METAL_I.includes(sym)&&q<0)||(["O","F","Cl","S"].includes(sym)&&q>0);
+  const stable=[0,2,10,18].includes(e)&&q!==0;
+  const sign=q>0?"+"+q:q<0?"−"+(-q):"0";
+  $("#ionRead").innerHTML=`<tr><th>원자핵 전하량</th><td>+${z}</td></tr><tr><th>전자 수</th><td>${e}개</td></tr><tr><th>전자 총전하량</th><td>${e?"−"+e:"0"}</td></tr><tr><th>전하량의 합</th><td>${sign}</td></tr>
+  <tr><th>입자</th><td class="kind">${q===0?"원자 (전기적으로 중성)":(q>0?"양이온 · ":"음이온 · ")+esc(ionName(sym,q))}${odd?"<br><small style='color:var(--signal)'>이런 이온은 잘 만들어지지 않아요.</small>":""}${stable&&!odd?"<br><small style='color:var(--ok)'>★ 잘 만들어지는 안정한 이온이에요.</small>":""}</td></tr>`;
+  $("#ionGoals").innerHTML=GOALS.map(([s,ee])=>{const qq=SYM2Z[s]-ee;const k=s+qq;return `<span class="${S.ion.made[k]?"ok":""}">${s}${supStr(chargeStr(qq).replace("−","-"))}${S.ion.made[k]?" ✓":""}</span>`;}).join("");
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-ia]");if(a){S.ion.sym=a.dataset.ia;S.ion.e=SYM2Z[S.ion.sym];renderIonLab();markDirty();return;}
+  const b=e.target.closest("[data-ie]");if(!b)return;const d=+b.dataset.ie;const z=SYM2Z[S.ion.sym];let fly=null;
+  if(d===0)S.ion.e=z;
+  else if(d<0){if(S.ion.e<=0)return;fly=ePos(S.ion.e,S.ion.e-1,280);S.ion.e--;}
+  else{if(S.ion.e>=z+3)return;S.ion.e++;}
+  renderIonLab(fly);
+  const q=z-S.ion.e;const hit=GOALS.find(([s,ee])=>s===S.ion.sym&&ee===S.ion.e);
+  if(hit){const k=S.ion.sym+q;if(!S.ion.made[k]){S.ion.made[k]=true;renderIonLab();}
+    const all=GOALS.every(([s,ee])=>S.ion.made[s+(SYM2Z[s]-ee)]);if(all)S.solved.ionlab=true;
+    feedback("ionlab",true,`${ionName(S.ion.sym,q)}(${S.ion.sym}${supStr(chargeStr(q).replace("−","-"))}) 완성! ${q>0?"전자를 잃어 (+)전하가 많아졌어요.":"전자를 얻어 (−)전하가 많아졌어요."} 원자핵의 전하량(+${z})은 그대로예요.${all?" 목표 이온 5개를 모두 만들었어요!":""}`);}
+  markDirty();
+});
+function renderNtab(){
+  $("#ntabBody").innerHTML=NTAB.map(([l],r)=>`<tr><td class="l">${l}</td>${[0,1,2,3].map(c=>`<td><input type="text" inputmode="text" data-bind="ntab.r${r}c${c}" aria-label="${l} ${c+1}번째" ${S.solved.ntab?"disabled":""}></td>`).join("")}</tr>`).join("");
+  $$("#ntabBody input").forEach(el=>{el.value=getP(el.dataset.bind)||"";if(S.solved.ntab)el.classList.add("right");});
+}
+function renderInames(){
+  const col=(arr,cls,t,p)=>`<div class="${cls}"><h4>${t}</h4>${arr.map(([f],i)=>`<div class="inr"><span class="f">${f}</span><input type="text" data-bind="inames.${p}${i}" placeholder="이름" aria-label="${f} 이름" ${S.solved.inames?"disabled":""}></div>`).join("")}</div>`;
+  $("#ionNames").innerHTML=col(CAT_N,"pos","양이온","c")+col(AN_N,"neg","음이온","a");
+  $$("#ionNames input").forEach(el=>{el.value=getP(el.dataset.bind)||"";if(S.solved.inames)el.classList.add("right");});
+}
+
+/* ---------- Step 6: ion compounds ---------- */
+const PL={c:2,a:0,nc:1,na:1};
+function renderPairLab(){
+  const C=PCAT[PL.c],A=PAN[PL.a];const sum=C[2]*PL.nc+A[2]*PL.na;
+  const tok=(t,cls,n)=>Array.from({length:n},()=>`<div class="tok ${cls}">${t}</div>`).join("");
+  const g=gcd(PL.nc,PL.na);
+  $("#pairLab").innerHTML=`<div class="chipsrow"><span class="lbl">양이온</span>${PCAT.map((x,i)=>`<button class="ionchip c ${i===PL.c?"on":""}" data-pc="${i}">${x[0]}</button>`).join("")}</div>
+  <div class="chipsrow"><span class="lbl">음이온</span>${PAN.map((x,i)=>`<button class="ionchip a ${i===PL.a?"on":""}" data-pa="${i}">${x[0]}</button>`).join("")}</div>
+  <div class="cnts"><div class="stp"><span>${C[0]} 개수</span><button data-pn="c" data-d="-1" aria-label="양이온 빼기">−</button><output>${PL.nc}</output><button data-pn="c" data-d="1" aria-label="양이온 더하기">＋</button></div>
+  <div class="stp"><span>${A[0]} 개수</span><button data-pn="a" data-d="-1" aria-label="음이온 빼기">−</button><output>${PL.na}</output><button data-pn="a" data-d="1" aria-label="음이온 더하기">＋</button></div></div>
+  <div class="tray">${tok(C[0],"c",PL.nc)}${tok(A[0],"a",PL.na)}</div>
+  <div class="meter ${sum===0?"zero":""}">(${C[2]>0?"+":""}${C[2]}) × ${PL.nc} + (${A[2]}) × ${PL.na} = ${sum>0?"+":""}${sum} ${sum===0?(g>1?" → 전하의 합 0! 하지만 가장 간단한 개수비로 줄여 보세요.":" → 전하의 합 0! 안정한 이온 화합물이 돼요. 개수비 "+PL.nc+" : "+PL.na):sum>0?" → (+)전하가 남아요. 음이온을 더해 보세요.":" → (−)전하가 남아요. 양이온을 더해 보세요."}</div>`;
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-pc]");if(c){PL.c=+c.dataset.pc;PL.nc=1;PL.na=1;renderPairLab();return;}
+  const a=e.target.closest("[data-pa]");if(a){PL.a=+a.dataset.pa;PL.nc=1;PL.na=1;renderPairLab();return;}
+  const n=e.target.closest("[data-pn]");if(n){const k=n.dataset.pn==="c"?"nc":"na";PL[k]=Math.max(1,Math.min(4,PL[k]+(+n.dataset.d)));renderPairLab();}
+});
+function renderCtab(){
+  $("#ctabBody").innerHTML=CTAB.map(([c,a],i)=>`<tr data-ct="${i}"><td class="ion" style="color:var(--pos)">${c}</td><td class="ion" style="color:var(--neg)">${a}</td>
+  <td><input class="n" type="number" min="1" inputmode="numeric" data-bind="ctab.r${i}.a" aria-label="양이온 수"> : <input class="n" type="number" min="1" inputmode="numeric" data-bind="ctab.r${i}.b" aria-label="음이온 수"></td>
+  <td><input class="fm" type="text" data-bind="ctab.r${i}.f" placeholder="화학식" aria-label="화학식"></td><td><input class="nm" type="text" data-bind="ctab.r${i}.n" placeholder="이름" aria-label="이름"></td></tr>`).join("");
+  $$("#ctabBody input").forEach(el=>{el.value=getP(el.dataset.bind)||"";el.disabled=!!S.solved.ctab;});
+  if(S.solved.ctab)$$("#ctabBody tr").forEach(r=>r.classList.add("right"));
+}
+function renderRd6(){
+  const all=[...S.lab.cps.filter(c=>!RD6_CPS.includes(c)),...RD6_CPS];
+  $("#rd6-cp").innerHTML=`<option value="">고르세요</option>`+all.map(c=>`<option value="${esc(c)}">${esc(c.replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]).replace(/(Ⅱ)/,"Ⅱ"))}</option>`).join("")+`<option value="기타">기타 (화학식 칸에 직접)</option>`;
+  $("#rd6-cp").value=S.rd6.cp||"";$("#rd6-none").checked=!!S.rd6.none;renderRd6Preview();
+}
+function renderRd6Preview(){
+  const r=S.rd6;const none=!!r.none;$$("#rd6Ions input,#rd6Ions select,#rd6Ions2 input,#rd6Ions2 select").forEach(el=>el.disabled=none);
+  const box=$("#rd6Preview");
+  if(none){box.innerHTML=`${r.formula?fmtF(norm(r.formula))+" → ":""}물에 녹아도 이온으로 나누어지지 않고 <b>분자</b> 상태로 있어요. Step 7에서 전기가 통하는지 확인해 보세요.`;return;}
+  const qc=r.catc?(parseInt(r.catc)||1):0,qa=r.anc?-(parseInt(r.anc)||1):0;
+  if(!r.cat||!r.an||!qc||!qa){box.innerHTML=`<span class="note">양이온과 음이온, 전하를 입력하면 여기에 이온화 식이 나타나요.</span>`;return;}
+  const g=gcd(qc,-qa),nc=-qa/g,na=qc/g;
+  const ion=(s,q)=>`${fmtF(s.trim())}<sup>${(Math.abs(q)>1?Math.abs(q):"")+(q>0?"+":"−")}</sup>`;
+  box.innerHTML=`${r.formula?`<b class="mono">${fmtF(norm(r.formula))}</b> → `:""}${nc>1?nc:""}${ion(r.cat,qc)} + ${na>1?na:""}${ion(r.an,qa)}<br><span class="note">전하의 합: (+${qc}) × ${nc} + (−${-qa}) × ${na} = 0 ✓</span>`;
+}
+$("#rd6-none").addEventListener("change",e=>{S.rd6.none=e.target.checked;renderRd6Preview();markDirty();});
+
+/* ---------- Step 7: conductivity sim ---------- */
+let parts=[],condAnim=null,condVisible=false;
+function seedParts(){
+  const s=SOLS[S.cond.sol];parts=[];const R=()=>Math.random();
+  for(let i=0;i<10;i++)parts.push({t:"w",x:162+R()*166,y:160+R()*100});
+  if(s.kind==="ion"){const n=Math.max(3,Math.round(s.ion*11));for(let i=0;i<n;i++){parts.push({t:"c",x:162+R()*166,y:162+R()*96});parts.push({t:"a",x:162+R()*166,y:162+R()*96});}}
+  if(s.kind==="mol")for(let i=0;i<7;i++)parts.push({t:"m",x:166+R()*158,y:164+R()*92});
+}
+function drawCond(){
+  const c=S.cond,s=SOLS[c.sol],top=c.dip?124:22,on=c.dip&&s.ion>0;const br=on?Math.min(1,.25+s.ion):0;
+  const wireL=`M140 42 C 175 42, 204 ${top-26}, 204 ${top}`,wireR=`M140 74 C 200 74, 284 ${top-40}, 284 ${top}`;
+  $("#condSvg").innerHTML=`
+  <defs><radialGradient id="glow"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffd84d" stop-opacity=".8"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient></defs>
+  <rect x="16" y="16" width="124" height="76" rx="12" fill="var(--navy)"/>
+  <text x="78" y="34" text-anchor="middle" style="fill:#f5f2ff;font-size:12px">간이 전기 전도계</text>
+  <circle class="ledglow" cx="52" cy="62" r="26" fill="url(#glow)" opacity="${br}"/>
+  <circle cx="52" cy="62" r="10" fill="${on?"#ffe066":"#4a4566"}" stroke="#bfb6e6" stroke-width="1.5"/>
+  <text x="52" y="88" text-anchor="middle" style="fill:#cfc6ef;font-size:10px">LED</text>
+  <path d="M96 54 h8 l10 -8 v32 l-10 -8 h-8 z" fill="${on?"#ffe066":"#4a4566"}" stroke="#bfb6e6" stroke-width="1.2"/>
+  ${on?`<path class="wave" d="M120 52 q8 10 0 20" fill="none" stroke="#ffe066" stroke-width="2"/><path class="wave" style="animation-delay:.35s" d="M126 46 q12 16 0 32" fill="none" stroke="#ffe066" stroke-width="2"/>`:""}
+  <text x="109" y="88" text-anchor="middle" style="fill:#cfc6ef;font-size:10px">소리</text>
+  <path d="${wireL}" fill="none" stroke="#2c7be5" stroke-width="3"/><path d="${wireR}" fill="none" stroke="#e0533d" stroke-width="3"/>
+  <path d="M150 120 v140 q0 10 10 10 h170 q10 0 10 -10 v-140" fill="none" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="152" y="150" width="186" height="118" rx="8" fill="${s.col}" opacity=".9"/>
+  <g id="pg"></g>
+  <rect x="200" y="${top}" width="8" height="110" rx="2" fill="#8d8aa0" stroke="var(--ink)" stroke-width="1"/>
+  <rect x="280" y="${top}" width="8" height="110" rx="2" fill="#8d8aa0" stroke="var(--ink)" stroke-width="1"/>
+  <text x="204" y="${top-6}" text-anchor="middle" style="fill:var(--neg);font-size:14px;font-weight:800">(−)</text>
+  <text x="284" y="${top-6}" text-anchor="middle" style="fill:var(--pos);font-size:14px;font-weight:800">(+)</text>
+  <text x="245" y="288" text-anchor="middle" style="font-size:13px">${esc(s.n)}</text>`;
+  drawParts();
+  $("#condLegend").innerHTML=`<span style="color:var(--pos);font-weight:700">●+</span> 양이온 · <span style="color:var(--neg);font-weight:700">●−</span> 음이온 · 회색 육각형: 분자 · 들어 있는 입자: ${esc(s.ions)}`;
+  const st=$("#condStatus");
+  if(!c.dip)st.innerHTML=c.rinsed?`<b>${esc(s.n)}</b>을(를) 골랐어요. 전극을 담가 보세요.`:`전극에 이전 용액이 묻어 있어요. <b>전극 헹구기</b>를 먼저 누르세요.`;
+  else st.innerHTML=on?`LED <b>${s.ion>=.8?"밝게 켜짐":s.ion>=.3?"켜짐":"아주 희미하게 켜짐"}</b> · 소리 <b>남</b> → 전류가 흘러요.`:`LED <b>꺼짐</b> · 소리 <b>안 남</b> → 전류가 흐르지 않아요.`;
+  $("#dipBtn").textContent=c.dip?"전극 꺼내기":"전극 담그기";
+  $("#solGrid").innerHTML=BASIC.map(k=>`<button data-sol="${k}" class="${c.sol===k?"on":""} ${c.tested.includes(k)?"tested":""}">${esc(SOLS[k].n)}</button>`).join("")+`<div class="team">팀 시제품 성능 검증용</div>`+TEAMSOL.map(k=>`<button data-sol="${k}" class="${c.sol===k?"on":""} ${c.tested.includes(k)?"tested":""}">${esc(SOLS[k].n)}</button>`).join("");
+}
+function drawParts(){
+  const g=document.getElementById("pg");if(!g)return;
+  g.innerHTML=parts.map(p=>{
+    if(p.t==="w")return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#8fb5d8" opacity=".55"/>`;
+    if(p.t==="m")return `<polygon points="${hex(p.x,p.y,9)}" fill="#bdb6cc" stroke="#7d7593" stroke-width="1"/>`;
+    const c=p.t==="c";return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7.5" fill="${c?"#e0533d":"#2c7be5"}"/><text x="${p.x.toFixed(1)}" y="${(p.y+4).toFixed(1)}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:800;font-family:var(--f-mono)">${c?"+":"−"}</text>`;
+  }).join("");
+}
+function hex(x,y,r){return Array.from({length:6},(_,i)=>{const a=Math.PI/3*i;return (x+r*Math.cos(a)).toFixed(1)+","+(y+r*Math.sin(a)).toFixed(1);}).join(" ");}
+function stepParts(){
+  const c=S.cond,s=SOLS[c.sol],drive=c.dip&&s.ion>0;
+  parts.forEach(p=>{
+    const j=p.t==="w"?.5:p.t==="m"?.35:.6;p.x+=(Math.random()-.5)*j;p.y+=(Math.random()-.5)*j;
+    if(drive&&p.t==="c"){p.x-=.55;if(p.x<214){p.x=270+Math.random()*58;p.y=162+Math.random()*96;}}
+    if(drive&&p.t==="a"){p.x+=.55;if(p.x>274){p.x=162+Math.random()*36;p.y=162+Math.random()*96;}}
+    p.x=Math.max(160,Math.min(332,p.x));p.y=Math.max(158,Math.min(262,p.y));
+  });
+  drawParts();
+}
+function loopCond(){if(!condVisible){condAnim=null;return;}stepParts();condAnim=requestAnimationFrame(loopCond);}
+function ensureLoop(){if(condVisible&&!condAnim&&!matchMedia("(prefers-reduced-motion: reduce)").matches)condAnim=requestAnimationFrame(loopCond);}
+new IntersectionObserver(es=>{es.forEach(en=>{condVisible=en.isIntersecting;if(condVisible)ensureLoop();});}).observe($("#condSvg"));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sol]");if(!b)return;const c=S.cond;
+  if(c.dip){$("#condStatus").innerHTML="전극을 먼저 꺼낸 뒤 다른 용액을 고르세요.";return;}
+  c.sol=b.dataset.sol;seedParts();drawCond();markDirty();});
+$("#dipBtn").addEventListener("click",()=>{const c=S.cond;
+  if(!c.dip&&!c.rinsed){$("#condStatus").innerHTML="전극에 이전 용액이 묻어 있으면 결과가 틀릴 수 있어요. <b>전극 헹구기</b>를 먼저 누르세요.";return;}
+  c.dip=!c.dip;
+  if(c.dip){if(!c.tested.includes(c.sol))c.tested.push(c.sol);if(TEAMSOL.includes(c.sol)){c.team=c.sol;c.teamObs=SOLS[c.sol].ion>0?"○":"✕";}}
+  else c.rinsed=false;
+  drawCond();renderTeamVerify();markDirty();});
+$("#rinseBtn").addEventListener("click",()=>{const c=S.cond;if(c.dip){$("#condStatus").innerHTML="전극을 꺼낸 뒤 헹구세요.";return;}c.rinsed=true;drawCond();$("#condStatus").innerHTML="전극을 증류수로 깨끗이 헹궜어요. 다음 용액을 고르세요.";markDirty();});
+function renderCondRes(){
+  const o=v=>["","○","✕"].map(x=>`<option value="${x}" ${v===x?"selected":""}>${x||"선택"}</option>`).join("");
+  $("#condRes").innerHTML=`<tr><td class="l">간이 전기 전도계의 반응 여부</td>${BASIC.map(k=>`<td data-cr="${k}" class="${S.solved.cres?"right":""}"><select data-bind="cond.res.${k}" ${S.solved.cres?"disabled":""}>${o(S.cond.res[k])}</select></td>`).join("")}</tr>`;
+}
+function renderSent(){
+  $("#sentBox").innerHTML=SENT.map(([t,opts],i)=>{if(!opts)return t;const v=S.s7.sel["a"+i]||"";
+    return `${t} <select data-bind="s7.sel.a${i}" class="${S.solved.sent?"right":""}" ${S.solved.sent?"disabled":""}><option value="">선택</option>${opts.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;}).join(" ");
+}
+function renderTeamVerify(){
+  const c=S.cond;const box=$("#teamVerify");
+  const lab=S.lab.name?esc(S.lab.name)+" 연구소":"우리 연구소";
+  box.innerHTML=c.team?`${lab} 검증 물질: <b>${esc(SOLS[c.team].n)}</b> → 간이 전기 전도계 <b>${c.teamObs}</b> ${c.teamObs==="○"?"(불이 들어오고 소리가 남)":"(반응 없음)"}<br><span class="note">✕도 실패가 아니에요. ‘분자로 이루어진 물질’이라는 것을 검증한 결과예요. 실제 실험 결과가 다르면 실제 결과를 기준으로 쓰세요.</span>`
+    :`<span class="note">Step 7 가상 실험에서 ‘팀 시제품 성능 검증용’ 물질(비눗물·수돗물·녹말물)을 시험하거나, 실제로 실험한 결과를 아래에 쓰세요.</span>`;
+}
+
+/* ---------- agar ion migration sim ---------- */
+const AG={on:false,flip:false,b:0,p:0,t:0,timer:null};
+function drawAgar(){
+  const negX=AG.flip?311:129,posX=AG.flip?129:311;
+  const L=AG.flip?"(+)":"(−)",R=AG.flip?"(−)":"(+)";
+  const trail=(y,head,col,id)=>{const x1=Math.min(220,220+head),x2=Math.max(220,220+head);
+    return `<defs><linearGradient id="${id}" x1="${head<0?1:0}" x2="${head<0?0:1}" y1="0" y2="0"><stop offset="0" stop-color="${col}" stop-opacity=".15"/><stop offset="1" stop-color="${col}" stop-opacity=".75"/></linearGradient></defs>
+    <rect x="${x1-9}" y="${y-9}" width="${x2-x1+18}" height="18" rx="9" fill="url(#${id})"/><circle cx="${220+head}" cy="${y}" r="10" fill="${col}" opacity=".9"/>`;};
+  $("#agarSvg").innerHTML=`
+  <rect x="160" y="6" width="120" height="40" rx="9" fill="var(--navy)"/><text x="220" y="31" text-anchor="middle" style="fill:#f5f2ff;font-size:12px">직류 전원 장치 12 V</text>
+  <circle cx="${AG.on?236:204}" cy="46" r="0" fill="none"/>
+  <path d="M175 46 C 150 70, 134 90, 134 118" fill="none" stroke="${AG.flip?"#e0533d":"#2c7be5"}" stroke-width="3"/>
+  <path d="M265 46 C 290 70, 306 90, 306 118" fill="none" stroke="${AG.flip?"#2c7be5":"#e0533d"}" stroke-width="3"/>
+  <circle cx="220" cy="180" r="104" fill="#f7f1d6" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="220" cy="180" r="96" fill="#efe4b0" opacity=".55"/>
+  <rect x="124" y="122" width="10" height="116" rx="2" fill="#c87533" stroke="#7a4214"/>
+  <rect x="306" y="122" width="10" height="116" rx="2" fill="#c87533" stroke="#7a4214"/>
+  <text x="129" y="112" text-anchor="middle" style="font-size:15px;font-weight:800;fill:${AG.flip?"var(--pos)":"var(--neg)"}">${L}</text>
+  <text x="311" y="112" text-anchor="middle" style="font-size:15px;font-weight:800;fill:${AG.flip?"var(--neg)":"var(--pos)"}">${R}</text>
+  <circle cx="220" cy="155" r="7" fill="none" stroke="#9a8a4a" stroke-dasharray="2 2"/><circle cx="220" cy="207" r="7" fill="none" stroke="#9a8a4a" stroke-dasharray="2 2"/>
+  ${trail(155,AG.b,"#1f8fe0","gb")}${trail(207,AG.p,"#7b2cc6","gp")}
+  <text x="220" y="136" text-anchor="middle" style="font-size:11.5px;fill:#1f6fb0">황산 구리(Ⅱ)</text>
+  <text x="220" y="234" text-anchor="middle" style="font-size:11.5px;fill:#6a24a8">과망가니즈산 칼륨</text>
+`;
+  $("#agarTime").textContent=Math.floor(AG.t);
+  $("#agarPower").textContent=AG.on?"전원 끄기":"전원 켜기";
+  $("#agarNote").innerHTML=`구리판 왼쪽이 <b>${L}극</b>, 오른쪽이 <b>${R}극</b>에 연결되어 있어요.${AG.on?" 전류가 흐르는 중…":""}`;
+}
+function agarTick(){
+  const toNeg=AG.flip?1:-1;const v=.55;
+  AG.b=Math.max(-80,Math.min(80,AG.b+toNeg*v));AG.p=Math.max(-80,Math.min(80,AG.p-toNeg*v));AG.t+=1/12;
+  if(Math.abs(AG.b)>30&&!S.exp.sim){S.exp.sim=true;markDirty();}
+  drawAgar();
+}
+$("#agarPower").addEventListener("click",()=>{AG.on=!AG.on;clearInterval(AG.timer);if(AG.on)AG.timer=setInterval(agarTick,1000/12);drawAgar();});
+$("#agarFlip").addEventListener("click",()=>{AG.flip=!AG.flip;drawAgar();});
+$("#agarReset").addEventListener("click",()=>{AG.on=false;clearInterval(AG.timer);AG.b=0;AG.p=0;AG.t=0;AG.flip=false;drawAgar();});
+function renderExpRes(){
+  const sel=(k,f,v)=>`<select data-bind="exp.res.${k}.${f}" ${S.solved.eres?"disabled":""}><option value="">선택</option>${EXPOPT[f].map(o=>`<option ${v===o?"selected":""}>${o}</option>`).join("")}</select>`;
+  $("#expRes").innerHTML=EXPROWS.map(([k,l])=>{const r=S.exp.res[k];return `<tr data-er="${k}" class="${S.solved.eres?"right":""}"><td class="l">${l}</td><td>${sel(k,"cat",r.cat)}</td><td>${sel(k,"an",r.an)}</td><td>${sel(k,"col",r.col)}</td><td>${sel(k,"dir",r.dir)}</td></tr>`;}).join("");
+}
+function renderExpVideo(){
+  const url="https://youtu.be/egwqayNzEOI";
+  $("#expVideo").innerHTML=(IN_CLAUDE?"":`<div class="videobox"><iframe src="https://www.youtube-nocookie.com/embed/egwqayNzEOI" title="이온의 이동 실험 영상" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`)+`<p class="note" style="margin:6px 0 0">영상이 보이지 않으면 <a href="${url}" target="_blank" rel="noopener">여기를 눌러 유튜브에서 보세요</a>.</p>`;
+}
+
+/* ---------- checks ---------- */
+function bump(k){S.tries[k]=(S.tries[k]||0)+1;}
+function feedback(k,ok,m){const fb=$(`[data-fb="${k}"]`);if(!fb)return;fb.className="fb "+(ok?"ok":"bad");fb.textContent=m;const t=$(`[data-tries="${k}"]`);if(t)t.textContent=S.tries[k]?`시도 ${S.tries[k]}회`:"";const h=$(`[data-hint="${k}"]`);if(h)h.hidden=ok||(S.tries[k]||0)<2;}
+const PRAISE=["정확해요! 연구 노트에 기록 완료.","완벽해요! 다음 미션으로 가요.","맞았어요! 연구원다운 분석이에요."];
+const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+function numOk(v,want){const t=String(v||"").replace(/[−–—]/g,"-").replace(/[\s+]/g,"");if(!/^-?\d+$/.test(t))return false;return parseInt(t,10)===want;}
+const CHECK={
+  rd4(){const z=+S.rd4.z;if(!z)return [null,"우리 제품의 핵심 원소를 먼저 고르세요."];const g=gp(z).g;const rows=S.rd4.rows;
+    if(rows.some(r=>!r.z||!String(r.prop).trim()||!r.w||!r.o))return [null,"4줄을 모두 채우세요. (원소, 핵심 성질, 반응 여부)"];
+    const zs=rows.map(r=>+r.z);$$("#rd4Body tr[data-r4]").forEach(tr=>tr.classList.remove("wrong","right"));
+    if(new Set(zs).size<4)return [false,"같은 원소를 두 번 골랐어요. 서로 다른 원소 4가지를 조사하세요."];
+    let ok=true,m="";
+    rows.forEach((r,i)=>{let good=true;const rz=+r.z;
+      if(g===1&&rz===1){good=false;m="수소는 1족이지만 금속이 아니라 다른 1족 원소와 성질이 달라요. 다른 원소를 고르세요.";}
+      else if(g===1&&(r.w!=="○"||r.o!=="○")){good=false;m=m||"1족 원소(수소 제외)는 물·산소와 잘 반응해요. 반응 여부를 다시 확인하세요.";}
+      else if(g===18&&(r.w!=="✕"||r.o!=="✕")){good=false;m=m||"18족 원소는 다른 물질과 거의 반응하지 않아요. 반응 여부를 다시 확인하세요.";}
+      const tr=$(`#rd4Body tr[data-r4="${i}"]`);if(tr)tr.classList.add(good?"right":"wrong");if(!good)ok=false;});
+    return [ok,ok?`좋아요! ${g}족 원소 4가지를 조사했어요. 같은 족이라 성질이 비슷하다는 점을 대체 원소 결정에 활용하세요.`:m];},
+  pairs(){const fs=PAIRS.flat().map(x=>x[1]);if(fs.some(f=>!String(S.pairs[f]||"").trim()))return [null,"6개의 분자식을 모두 쓰세요."];let ok=true;
+    fs.forEach(f=>{const el=$(`[data-bind="pairs.${f}"]`);const good=norm(S.pairs[f])===f;el.classList.toggle("right",good);el.classList.toggle("wrong",!good);if(!good)ok=false;});
+    return [ok,ok?"정확해요! 같은 원자로 이루어져도 원자의 수가 다르면 전혀 다른 물질이에요.":"빨간 칸의 원자 개수(아래 작은 숫자)와 대·소문자를 확인하세요."];},
+  kit(){const f=S.kitSel;const want=parseFormula(f);const c=S.kit;
+    const ok=KIT_ATOMS.every(s=>(c[s]||0)===(want[s]||0));
+    if(!ok)return [false,`목표 분자와 원자 수가 달라요. ${KIT_T.find(t=>t[1]===f)[0]} 분자 1개를 이루는 원자의 종류와 수를 다시 생각해 보세요.`];
+    S.kitDone[f]=true;renderKitTargets();const left=KIT_T.filter(t=>!S.kitDone[t[1]]);
+    if(left.length){S.kitSel=left[0][1];renderKitTargets();return [true,`${f.replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d])} 완성! 다음 목표: ${left[0][0]} 분자`,true];}
+    return [true,"분자 4개를 모두 만들었어요! 원자의 종류와 수가 달라지면 다른 분자가 돼요."];},
+  ntab(){let empty=false,ok=true;NTAB.forEach(([l,ans],r)=>ans.forEach((w,c)=>{const v=S.ntab[`r${r}c${c}`];const el=$(`[data-bind="ntab.r${r}c${c}"]`);if(!String(v||"").trim()){empty=true;return;}const good=numOk(v,w);el.classList.toggle("right",good);el.classList.toggle("wrong",!good);if(!good)ok=false;}));
+    if(empty)return [null,"16칸을 모두 채우세요."];return [ok,ok?"완벽해요! 원자핵의 전하량은 그대로이고, 전자 수만 달라져서 전하를 띠게 돼요.":"빨간 칸을 확인하세요. 전자 총전하량은 −(전자 수)예요."];},
+  inames(){let empty=0,right=0;const all=[...CAT_N.map((x,i)=>["c"+i,x]),...AN_N.map((x,i)=>["a"+i,x])];
+    all.forEach(([k,[f,ok]])=>{const v=S.inames[k];const el=$(`[data-bind="inames.${k}"]`);if(!String(v||"").trim()){empty++;el.classList.remove("right","wrong");return;}const good=ok.map(nn).includes(nn(v));el.classList.toggle("right",good);el.classList.toggle("wrong",!good);if(good)right++;});
+    if(empty===all.length)return [null,"이온의 이름을 쓰세요."];return [right===all.length,right===all.length?"20개 모두 정답! 이온 이름 규칙을 완벽하게 익혔어요.":`20개 중 ${right}개 정답${empty?`, ${empty}개는 비어 있어요`:""}. 빨간 칸을 고쳐 보세요.`];},
+  ctab(){let ok=true,empty=false,paren=false;CTAB.forEach(([c,a,rt,f,names],i)=>{const r=S.ctab["r"+i];if(!r.a||!r.b||!r.f||!r.n){empty=true;return;}
+      const A=+r.a,B=+r.b;const good=A===rt[0]&&B===rt[1]&&norm(r.f)===f&&names.map(nn).includes(nn(r.n));
+      if(norm(r.f)==="CuOH2")paren=true;const tr=$(`[data-ct="${i}"]`);tr.classList.toggle("right",good);tr.classList.toggle("wrong",!good);if(!good)ok=false;});
+    if(empty)return [null,"5줄의 개수비, 화학식, 이름을 모두 쓰세요."];
+    return [ok,ok?"정확해요! 전하의 합이 0이 되는 개수비로 화학식을 쓰고, 음이온 → 양이온 순서로 읽었어요.":paren?"수산화 이온(OH⁻)처럼 다원자 이온이 2개 이상이면 괄호로 묶어요: Cu(OH)2":"빨간 줄을 확인하세요. 개수비는 가장 간단한 정수비, 이름은 음이온을 먼저 읽어요."];},
+  rd6(){const r=S.rd6;if(!r.cp)return [null,"우리 제품의 화합물을 고르세요."];if(String(r.desc).trim().length<10)return [null,"분석 설명을 조금 더 자세히 써 주세요."];
+    if(r.none)return [true,"좋아요! 분자로 이루어진 물질은 물에 녹아도 이온이 생기지 않아요. Step 7에서 전류가 흐르지 않는지 확인해 보세요."];
+    if(!r.cat||!r.an||!r.catc||!r.anc)return [null,"양이온과 음이온, 각각의 전하를 모두 입력하세요."];
+    return [true,"좋아요! 우리 제품이 물에 녹으면 생기는 이온을 분석했어요. Step 7에서 이 이온들이 전류를 흐르게 하는지 확인해요."];},
+  cres(){const r=S.cond.res;if(BASIC.some(k=>!r[k]))return [null,"네 가지 용액의 결과를 모두 고르세요."];let ok=true;
+    BASIC.forEach(k=>{const good=r[k]===CANS[k];const td=$(`[data-cr="${k}"]`);td.classList.toggle("right",good);td.classList.toggle("wrong",!good);if(!good)ok=false;});
+    return [ok,ok?"정확해요! 이온 음료와 염화 나트륨 수용액에서만 전류가 흘렀어요.":"빨간 칸을 가상 실험으로 다시 확인해 보세요."];},
+  sent(){const sel=S.s7.sel;const idx=SENT.map((x,i)=>x[1]?i:-1).filter(i=>i>=0);if(idx.some(i=>!sel["a"+i]))return [null,"모든 칸을 고르세요."];let ok=true;
+    idx.forEach(i=>{const good=sel["a"+i]===SENT[i][1][SENT[i][2]];const el=$(`[data-bind="s7.sel.a${i}"]`);el.classList.toggle("right",good);el.classList.toggle("wrong",!good);if(!good)ok=false;});
+    return [ok,ok?praise():"빨간 칸을 실험 결과 표와 비교해 보세요."];},
+  eres(){let empty=false,ok=true;EXPROWS.forEach(([k,,ans])=>{const r=S.exp.res[k];if(["cat","an","col","dir"].some(f=>!r[f])){empty=true;return;}const good=["cat","an","col","dir"].every(f=>r[f]===ans[f]);$(`[data-er="${k}"]`).classList.toggle("right",good);$(`[data-er="${k}"]`).classList.toggle("wrong",!good);if(!good)ok=false;});
+    if(empty)return [null,"모든 칸을 고르세요."];return [ok,ok?"정확해요! 보라색 MnO₄⁻은 (+)극으로, 파란색 Cu²⁺은 (−)극으로 이동했어요. 이온은 전하를 띠고 있어요.":"빨간 줄을 확인하세요."];}
+};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-check]");if(!b)return;const k=b.dataset.check;
+  if(S.solved[k]){feedback(k,true,"이미 해결했어요.");return;}
+  let ok=false,m="",keep=false;
+  if(DND[k]){const pl=placement(k);const need=Object.values(DND[k].answer).flat().length;if(Object.values(pl).filter(Boolean).length<need){feedback(k,false,"아직 옮기지 않은 카드가 있어요. 카드를 모두 옮긴 뒤 확인하세요.");return;}
+    bump(k);ok=checkDnD(k);m=ok?praise():"빨간 칸을 다시 살펴보세요. 맞을 때까지 다시 도전할 수 있어요.";}
+  else if(OPT[k]){if(S.ans[k]==null){feedback(k,false,"하나를 고르세요.");return;}bump(k);ok=S.ans[k]===OPT[k].ans;m=ok?praise():"다시 생각해 보세요.";}
+  else if(CHECK[k]){const r=CHECK[k]();if(r[0]===null){feedback(k,false,r[1]);return;}bump(k);ok=r[0];m=r[1];keep=!!r[2];}
+  if(ok&&!keep){S.solved[k]=true;if(DND[k])renderDnD(k);rerenderFor(k);}
+  feedback(k,ok,m);markDirty();
+});
+function rerenderFor(k){({pairs:renderPairs,ntab:renderNtab,inames:renderInames,ctab:renderCtab,cres:renderCondRes,sent:renderSent,eres:renderExpRes,kit:renderKitTargets})[k]?.();renderOpts();}
+$$("[data-hint]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.hint;const fb=$(`[data-fb="${k}"]`);fb.className="fb hint";fb.textContent="힌트: "+HINTS[k];}));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-kw]");if(!b)return;const k=b.dataset.kw;const t=getP("exp."+k)||"";const box=$("#kw-"+k);box.hidden=false;box.innerHTML=KW[k].map(([n,re])=>`<span class="${re.test(t)?"hit":""}">${re.test(t)?"✓ ":"○ "}${esc(n)}</span>`).join("");});
+
+/* ---------- progress ---------- */
+const len=s=>String(s||"").trim().length;
+function doneMap(){
+  const s=S.solved,x=S.exp;const rdmN=KIT_ATOMS.reduce((a,k)=>a+(S.rdm.c[k]||0),0);
+  return {
+    "sec-info":S.info.confirmed,
+    "sec-pt":!!(s.ptdef&&s.ptdef2&&s.hunt&&s.fam),
+    "sec-rd4":!!(s.rd4&&s.gsame&&S.rd4.pick&&len(S.rd4.why)>=10),
+    "sec-mol":!!(s.mdef&&s.msort&&s.pairs&&s.pwhy&&s.kit&&len(S.rdm.prop)&&rdmN>=2&&len(S.rdm.desc)>=10),
+    "sec-ion":!!(s.ionlab&&s.iondef&&s.ntab&&s.inames),
+    "sec-ionc":!!(s.ctab&&s.rd6),
+    "sec-cond":!!(s.s7def&&s.cres&&s.sent&&s.ifmove&&s.force&&len(S.s7.hand)>=10),
+    "sec-exp":!!(x.h1&&x.h2&&s.emethod&&s.eres&&s.kno3&&s.clear&&len(x.concl)>=15&&len(x.rd)>=10)
+  };
+}
+const PILLTXT={"sec-info":"1분","sec-pt":"25분","sec-rd4":"15분 · 모둠","sec-mol":"25분","sec-ion":"25분","sec-ionc":"20분","sec-cond":"25분 · 모둠","sec-exp":"30분 · 모둠"};
+function refresh(){
+  const dm=doneMap();const keys=Object.keys(dm);const n=keys.filter(k=>dm[k]).length;
+  $("#prog").style.width=(n/keys.length*100)+"%";
+  $$("#nav button").forEach(b=>b.classList.toggle("done",!!dm[b.dataset.go]));
+  keys.forEach(k=>{const p=$("#pill-"+k.slice(4));if(p){p.classList.toggle("done",dm[k]);p.textContent=dm[k]?"완료":PILLTXT[k];}});
+  $$(".gated").forEach(s=>s.classList.toggle("locked",!S.info.confirmed));
+  renderLab();
+  clearTimeout(refresh.t);refresh.t=setTimeout(renderReport,300);
+}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;document.getElementById(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"});});
+const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){$$("#nav button").forEach(b=>b.classList.toggle("current",b.dataset.go===en.target.id));const cb=$(`#nav button[data-go="${en.target.id}"]`);if(cb){const nv=$("#nav");nv.scrollTo({left:cb.offsetLeft-nv.clientWidth/2+cb.offsetWidth/2,behavior:"smooth"});}}});},{rootMargin:"-40% 0px -55% 0px"});
+$$("section.sheet").forEach(s=>io.observe(s));
+
+/* ---------- report ---------- */
+function yes(b){return b?'<span class="ok">완료</span>':'<span class="no">미완료</span>';}
+function renderReport(){
+  const i=S.info,x=S.exp,c=S.cond;const t=k=>S.tries[k]?S.tries[k]+"회":"–";
+  const rz=+S.rd4.z;
+  const rows=S.rd4.rows.filter(r=>r.z).map(r=>`${EL_NAMES[r.z-1]}(${EL_SYMS[r.z-1]}) · ${esc(r.prop)} · 물 ${esc(r.w)} · 다른 물질 ${esc(r.o)}`).join("<br>")||"-";
+  const rdmF=kitFormula(S.rdm.c);
+  const r6=S.rd6;const r6t=r6.none?"분자로 이루어져 이온이 생기지 않음":(r6.cat?`${esc(r6.cat)}${esc(supStr(r6.catc||""))} + ${esc(r6.an)}${esc(supStr(r6.anc||""))}`:"-");
+  const madeN=GOALS.filter(([s,ee])=>S.ion.made[s+(SYM2Z[s]-ee)]).length;
+  const inRight=[...CAT_N.map((x,j)=>["c"+j,x]),...AN_N.map((x,j)=>["a"+j,x])].filter(([k,[f,ok]])=>ok.map(nn).includes(nn(S.inames[k]))).length;
+  $("#report").innerHTML=`
+  <div class="meta"><div><h3>ELEMENT LAB · 3차시 연구 노트</h3><div>${esc(SCHOOL)} · 주기율표 · 원자와 분자 · 이온 · 이온의 이동</div></div>
+  <div style="text-align:right">${esc(i.grade)}학년 ${esc(i.cls||"__")}반 ${esc(i.num||"__")}번 <b>${esc(i.name||"______")}</b><br>${esc(i.team||"_")}모둠 · 저장 ${esc(S.savedAt||"-")}</div></div>
+  <table><tr><th>우리 연구소</th><td>${esc(S.lab.name)} · ${esc(S.lab.area)} · ${esc(S.lab.product)}</td></tr></table>
+  <h4>Step 4 · 주기율표</h4>
+  <table><tr><th>원자 번호 · 주기율표 개념</th><td>${yes(S.solved.ptdef)} (시도 ${t("ptdef")}) · ${yes(S.solved.ptdef2)} (시도 ${t("ptdef2")})</td></tr>
+  <tr><th>주기율표 탐정</th><td>${Object.keys(S.pt.hunt).length}/${HUNT.length} ${yes(S.solved.hunt)} (시도 ${t("hunt")})</td></tr>
+  <tr><th>1족·18족 분류</th><td>${yes(S.solved.fam)} (시도 ${t("fam")})</td></tr>
+  <tr><th>R&amp;D 핵심 원소</th><td>${rz?`${EL_NAMES[rz-1]}(${EL_SYMS[rz-1]}) · ${gp(rz).g}족`:"-"}</td></tr>
+  <tr><th>같은 족 원소 조사</th><td>${rows}<br>${yes(S.solved.rd4)} (시도 ${t("rd4")})</td></tr>
+  <tr><th>같은 족에서 찾는 까닭</th><td>${yes(S.solved.gsame)}</td></tr>
+  <tr><th>적용할 원소와 이유</th><td>${+S.rd4.pick?`<b>${EL_NAMES[S.rd4.pick-1]}(${EL_SYMS[S.rd4.pick-1]})</b> `:""}${esc(S.rd4.why)}</td></tr></table>
+  <h4>Step 5 · 원자와 분자</h4>
+  <table><tr><th>분자의 뜻 · 분류</th><td>${yes(S.solved.mdef)} · ${yes(S.solved.msort)} (시도 ${t("msort")})</td></tr>
+  <tr><th>분자식 비교 (O₂/O₃ 등)</th><td>${yes(S.solved.pairs)} (시도 ${t("pairs")}) · 성질이 다른 까닭 ${yes(S.solved.pwhy)}</td></tr>
+  <tr><th>분자 모형 키트</th><td>${KIT_T.filter(k=>S.kitDone[k[1]]).length}/4 ${yes(S.solved.kit)}</td></tr>
+  <tr><th>R&amp;D 맞춤형 분자</th><td>핵심 성질: ${esc(S.rdm.prop)}<br>분자: ${esc(S.rdm.name)} ${rdmF?`<b>${fmtF(rdmF)}</b>`:""}<br>${esc(S.rdm.desc)}</td></tr></table>
+  <h4>Step 6 · 이온</h4>
+  <table><tr><th>이온 실험실</th><td>목표 이온 ${madeN}/5 ${yes(S.solved.ionlab)}</td></tr>
+  <tr><th>이온의 정의</th><td>${yes(S.solved.iondef)} (시도 ${t("iondef")})</td></tr>
+  <tr><th>원자와 이온 비교 표</th><td>${yes(S.solved.ntab)} (시도 ${t("ntab")})</td></tr>
+  <tr><th>이온의 이름 20개</th><td>${inRight}/20 ${yes(S.solved.inames)} (시도 ${t("inames")})</td></tr>
+  <tr><th>이온 화합물 화학식</th><td>${yes(S.solved.ctab)} (시도 ${t("ctab")})</td></tr>
+  <tr><th>R&amp;D 제품 속 이온</th><td>${esc(r6.cp)} ${r6.formula?fmtF(norm(r6.formula)):""} → ${r6t}<br>${esc(r6.desc)}</td></tr></table>
+  <h4>Step 7 · 이온의 이동과 전류</h4>
+  <table><tr><th>이온화 개념</th><td>${yes(S.solved.s7def)} (시도 ${t("s7def")})</td></tr>
+  <tr><th>간이 전기 전도계</th><td>증류수 ${esc(c.res.water||"_")} · 이온 음료 ${esc(c.res.drink||"_")} · 염화 나트륨 ${esc(c.res.nacl||"_")} · 설탕 ${esc(c.res.sugar||"_")} ${yes(S.solved.cres)}<br>가상 실험한 용액 ${c.tested.length}가지</td></tr>
+  <tr><th>결과 비교 문장</th><td>${yes(S.solved.sent)}</td></tr>
+  <tr><th>공통점</th><td>${esc(S.s7.common)}</td></tr>
+  <tr><th>이온의 이동 방향 · 까닭</th><td>${yes(S.solved.ifmove)} · ${yes(S.solved.force)}</td></tr>
+  <tr><th>젖은 손과 감전</th><td>${esc(S.s7.hand)}</td></tr></table>
+  <h4>탐구 보고서 · 이온이 전하를 띠고 있음을 확인하기</h4>
+  <table><tr><th>모둠원</th><td>${esc(x.members)}</td></tr>
+  <tr><th>가설</th><td>보라색은 ${esc(x.h1||"___")} 쪽으로, 파란색은 ${esc(x.h2||"___")} 쪽으로 이동할 것이다. ${x.hy?"("+esc(x.hy)+")":""}</td></tr>
+  <tr><th>실험 방법 순서</th><td>${yes(S.solved.emethod)} (시도 ${t("emethod")})</td></tr>
+  <tr><th>가상 실험</th><td>${x.sim?"수행함":"수행 안 함"}</td></tr>
+  <tr><th>실험 결과</th><td>${EXPROWS.map(([k,l])=>{const r=x.res[k];return `${l}: 양이온 ${esc(r.cat||"_")}, 음이온 ${esc(r.an||"_")}, 색 이온 ${esc(r.col||"_")} → ${esc(r.dir||"_")}`;}).join("<br>")}<br>${yes(S.solved.eres)} (시도 ${t("eres")})</td></tr>
+  <tr><th>질산 칼륨 · 무색 이온</th><td>${yes(S.solved.kno3)} · ${yes(S.solved.clear)}</td></tr>
+  <tr><th>결론</th><td>${esc(x.concl)}</td></tr>
+  <tr><th>더 알고 싶은 점</th><td>${esc(x.q)}</td></tr>
+  <tr><th>R&amp;D 최종 검증</th><td>${c.team?`${esc(SOLS[c.team].n)} → 간이 전기 전도계 ${c.teamObs}<br>`:""}${esc(x.rd)}</td></tr></table>
+  <h4>진행 요약</h4>
+  <table><tr><th>완료한 활동</th><td>${Object.values(doneMap()).filter(Boolean).length} / ${Object.keys(doneMap()).length}</td></tr></table>`;
+}
+
+/* ---------- export ---------- */
+let downloads=null;
+if(window.claude&&window.claude.use){window.claude.use("downloads").then(d=>{downloads=d;}).catch(()=>{});}
+function fname(ext){const i=S.info;const z=n=>String(n||"0").padStart(2,"0");return `ELEMENT-LAB-3_${i.grade||2}-${z(i.cls)}-${z(i.num)}.${ext}`;}
+function msg(text,ok){const m=$("#exportMsg");m.className="fb "+(ok?"ok":"hint");m.textContent=text;}
+async function snap(){
+  if(!window.html2canvas)throw new Error("nolib");
+  save(true);renderReport();
+  return await window.html2canvas($("#report"),{scale:2,backgroundColor:"#ffffff",useCORS:true});
+}
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+function directDownload(blob,name){
+  try{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return true;}catch(e){return false;}
+}
+if(!IN_CLAUDE){$("#printBtn").hidden=false;$("#printNote").textContent="종이로 낼 때는 인쇄하기를 누르세요(결과지만 인쇄돼요).";}
+$("#printBtn").addEventListener("click",()=>{save(true);renderReport();window.print();});
+async function offer(blob,ext,fallbackCanvas){
+  if(downloads){
+    try{await downloads.save({filename:fname(ext),data:blob});msg("저장했어요: "+fname(ext),true);return;}
+    catch(err){if(err&&err.code==="declined"){msg("저장을 취소했어요.");return;}}
+  }
+  if(!IN_CLAUDE&&directDownload(blob,fname(ext))){msg("저장했어요: "+fname(ext)+" (다운로드 폴더 확인)",true);return;}
+  showImage(fallbackCanvas);
+}
+function showImage(canvas){
+  const url=canvas.toDataURL("image/png");
+  openModal(`<h3 style="font-size:22px">결과지 이미지</h3><p class="note">이 화면에서는 바로 내려받기가 되지 않아요. 이미지를 마우스 오른쪽 버튼(또는 두 손가락 탭)으로 눌러 <b>이미지를 다른 이름으로 저장</b>하거나, 크롬북 화면 캡처(Ctrl + Shift + 창 표시 키)를 사용하세요.</p><img src="${url}" alt="결과지 이미지"><button class="btn" data-close>닫기</button>`);
+}
+$("#pdfBtn").addEventListener("click",async()=>{
+  try{
+    msg("결과지를 만드는 중이에요…");
+    const c=await snap();
+    if(!window.jspdf)throw new Error("nolib");
+    const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+    const pw=210,ph=297,m=8,iw=pw-2*m,pageHpx=Math.floor(c.width*(ph-2*m)/iw);
+    for(let y=0,p=0;y<c.height;y+=pageHpx,p++){
+      const h=Math.min(pageHpx,c.height-y);const part=document.createElement("canvas");part.width=c.width;part.height=h;
+      part.getContext("2d").drawImage(c,0,y,c.width,h,0,0,c.width,h);
+      if(p>0)pdf.addPage();pdf.addImage(part.toDataURL("image/jpeg",0.92),"JPEG",m,m,iw,h*iw/c.width);
+    }
+    await offer(pdf.output("blob"),"pdf",c);
+  }catch(e){msg("PDF 만들기 기능을 불러오지 못했어요(인터넷 연결 확인). 대신 아래 결과지를 화면 캡처해서 제출하세요.");}
+});
+$("#pngBtn").addEventListener("click",async()=>{
+  try{msg("이미지를 만드는 중이에요…");const c=await snap();c.toBlob(b=>offer(b,"png",c),"image/png");}
+  catch(e){msg("이미지 만들기 기능을 불러오지 못했어요(인터넷 연결 확인). 아래 결과지를 화면 캡처해서 제출하세요.");}
+});
+$("#jsonBtn").addEventListener("click",async()=>{
+  save(true);const data=JSON.stringify(S);
+  if(downloads){try{await downloads.save({filename:fname("json"),data});msg("기록 파일을 저장했어요.",true);return;}catch(err){if(err&&err.code==="declined"){msg("저장을 취소했어요.");return;}}}
+  if(!IN_CLAUDE&&directDownload(new Blob([data],{type:"application/json"}),fname("json"))){msg("기록 파일을 저장했어요 (다운로드 폴더 확인).",true);return;}
+  msg("이 화면에서는 기록 파일 저장이 지원되지 않아요. 자동 저장은 계속 작동 중이에요.");
+});
+$("#jsonIn").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);S=merge(blank(),d);currentKey=null;renderAll();save(true);msg("기록을 불러왔어요.",true);}catch(err){msg("기록 파일을 읽을 수 없어요.");}};
+  rd.readAsText(f);e.target.value="";
+});
+$("#resetBtn").addEventListener("click",()=>{
+  openModal(`<h3 style="font-size:22px">새 학생으로 시작할까요?</h3><p>지금 화면의 기록은 이 크롬북에 저장된 채로 남고, 입력 칸만 비워져요. 같은 반·번호·이름으로 다시 등록하면 기록을 다시 불러올 수 있어요.</p><div class="row"><button class="btn" id="doReset">새로 시작</button><button class="btn ghost" data-close>취소</button></div>`);
+  $("#doReset").addEventListener("click",()=>{save(true);sDel(PREFIX+"last");S=blank();currentKey=null;renderAll();closeModal();window.scrollTo({top:0,behavior:"smooth"});});
+});
+
+/* ---------- modal + teacher ---------- */
+function openModal(html){$("#modalCard").innerHTML=html;$("#modal").hidden=false;}
+function closeModal(){$("#modal").hidden=true;$("#modalCard").innerHTML="";}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeModal();});
+$("#teacherBtn").addEventListener("click",()=>{
+  openModal(`<h3 style="font-size:22px">교사용 정답 보기</h3><div class="row"><input type="password" id="tpw" placeholder="비밀번호" style="max-width:220px"><button class="btn" id="tgo">확인</button><button class="btn ghost" data-close>닫기</button></div><div class="fb" id="tmsg"></div>`);
+  const go=()=>{if($("#tpw").value===TEACHER_PW)showAnswers();else{const m=$("#tmsg");m.className="fb bad";m.textContent="비밀번호가 맞지 않아요.";}};
+  $("#tgo").addEventListener("click",go);$("#tpw").addEventListener("keydown",e=>{if(e.key==="Enter")go();});$("#tpw").focus();
+});
+function showAnswers(){
+  openModal(`<h3 style="font-size:22px">정답과 모범 답안</h3><ol class="answers">
+  <li>원자 번호: (양성자 수) · (원자 번호) / 원자 번호 = 양성자 수 = 전자 수</li>
+  <li>주기율표: (세로줄) · 1~(18)족 · (화학적 성질) · 1~(7)주기</li>
+  <li>탐정: F · K · Ar · Mg · H</li>
+  <li>1족: 은백색 금속, 무름, 물과 격렬히 반응(수소 발생), 산소와 잘 반응(기름에 보관) / 18족: 상온 기체, 반응 안 함, 네온사인, 전구·고문서 보관</li>
+  <li>R&amp;D: 1족 원소는 물·다른 물질과 반응 ○, 18족은 ✕로 채점(수소는 1족 조사 대상에서 제외). 같은 족에서 찾는 까닭: 화학적 성질이 비슷해서</li>
+  <li>분자: (성질) / 원자로 이루어진 물질: 헬륨, 네온, 구리, 철 · 분자: 물, 산소, 이산화 탄소, 암모니아</li>
+  <li>분자식: O₂, O₃, H₂O, H₂O₂, CO, CO₂ / 성질이 다른 까닭: 원자의 수가 달라서 / 키트: H₂O(H2, O1), NH₃(N1, H3), CO₂(C1, O2), CH₄(C1, H4)</li>
+  <li>이온 실험실 목표: H⁺(전자 0), Na⁺(10), Mg²⁺(10), O²⁻(10), Cl⁻(18)</li>
+  <li>이온의 정의: (중성) (전하) / 양이온: 전자를 (잃어), 양성자 수 (＞) 전자 수 / 음이온: (얻어), (＜) / 원자핵 전하량은 (변하지 않는다)</li>
+  <li>비교 표: 원자핵 +11, +11, +8, +8 / 전자 11, 10, 8, 10 / 총전하량 −11, −10, −8, −10 / 합 0, +1, 0, −2</li>
+  <li>이온 이름: 수소·리튬·나트륨·칼륨·은·마그네슘·칼슘·납·구리(Ⅱ)·바륨 이온 / 플루오린화·염화·아이오딘화·산화·황화·수산화·질산·탄산·황산·과망가니즈산 이온</li>
+  <li>이온 화합물: KCl 1:1 염화 칼륨 · MgCl₂ 1:2 염화 마그네슘 · PbI₂ 1:2 아이오딘화 납 · CaSO₄ 1:1 황산 칼슘 · Cu(OH)₂ 1:2 수산화 구리(Ⅱ)</li>
+  <li>Step 7 빈칸: (양이온)(음이온)(이온화)(분자)((−)극)((+)극)(전류) / 전도계: 증류수 ✕ · 이온 음료 ○ · 염화 나트륨 ○ · 설탕 ✕</li>
+  <li>결과 비교: 통하지 않고 · 통하는 · 이온 · 통하고 · 통하지 않는 · 염화 나트륨 수용액 · 이온 / 공통점: 물에 녹아 양이온과 음이온으로 나누어지는 물질이 녹아 있다</li>
+  <li>만약에: (+)극 ← 염화 이온 Cl⁻, 음이온 / (−)극 ← 나트륨 이온 Na⁺, 양이온 / 까닭: 다른 전하끼리의 인력 / 젖은 손: 땀·물에 녹은 이온이 이동하며 전류가 잘 흐르기 때문</li>
+  <li>탐구 보고서: KMnO₄ — K⁺, MnO₄⁻, 색 이온은 음이온(보라색) → (+)극 · CuSO₄ — Cu²⁺, SO₄²⁻, 색 이온은 양이온(파란색) → (−)극 / 질산 칼륨: 전류가 잘 흐르게 / 무색 이온도 각각 반대 극으로 이동</li>
+  <li>결론 예시: 파란색 구리 이온은 (−)극 쪽으로 이동했으므로 (+)전하를, 보라색 과망가니즈산 이온은 (+)극 쪽으로 이동했으므로 (−)전하를 띤다. 이온은 전하를 띠고 있어 양이온은 (−)극, 음이온은 (+)극으로 이동한다.</li></ol>
+  <p class="note">비밀번호는 코드 맨 위 TEACHER_PW 값으로 바꿀 수 있어요. 주기율표 ‘심화’(원자가 전자·전자 껍질)는 평가하지 않는 것을 권해요.</p><button class="btn" data-close>닫기</button>`);
+}
+
+/* ---------- render all ---------- */
+function renderAll(){
+  fillBinds();renderLab();
+  const today=new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"});$("#expDate").textContent=today;
+  buildDnDs();Object.keys(DND).forEach(renderDnD);
+  renderPT();renderPtInfo();renderHunt();renderDeep();renderRd4();
+  renderPairs();renderKitTargets();renderKit("kit");renderKit("rdm");
+  renderIonLab();renderNtab();renderInames();renderPairLab();renderCtab();renderRd6();
+  seedParts();drawCond();renderCondRes();renderSent();renderTeamVerify();
+  drawAgar();renderExpRes();renderExpVideo();renderOpts();
+  fillBinds();
+  Object.keys({...HINTS,...OPT,...CHECK,hunt:1,ionlab:1,fam:1,msort:1,iondef:1,s7def:1,ifmove:1,emethod:1,ptdef:1,ptdef2:1}).forEach(k=>{
+    const t=$(`[data-tries="${k}"]`);if(t)t.textContent=S.tries[k]?`시도 ${S.tries[k]}회`:"";
+    const fb=$(`[data-fb="${k}"]`);if(fb){if(S.solved[k]){fb.className="fb ok";fb.textContent="해결 완료";}else{fb.className="fb";fb.textContent="";}}
+    const h=$(`[data-hint="${k}"]`);if(h)h.hidden=!!S.solved[k]||(S.tries[k]||0)<2;
+  });
+  $$(".kw").forEach(k=>k.hidden=true);
+  $("#saveBadge").textContent=S.savedAt?"자동 저장됨 "+S.savedAt:"자동 저장 대기 중";
+  refresh();renderReport();ensureLoop();
+}
+(function boot(){
+  const last=sGet(PREFIX+"last");
+  if(!storageOK)$("#storageWarn").hidden=false;
+  if(last){const d=sGet(last);if(d){try{S=merge(blank(),JSON.parse(d));currentKey=last;}catch(e){}}}
+  S.cond.dip=false;
+  renderAll();
+  if(S.info.confirmed)$("#infoMsg").textContent=`${S.info.cls}반 ${S.info.num}번 ${S.info.name} 학생의 기록을 이어서 작성 중이에요.`;
+})();
+})();
+
+</script>
+
+</body>
+</html>
