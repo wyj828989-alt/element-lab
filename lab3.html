@@ -855,11 +855,11 @@ details.deep .shellrow svg{width:110px;height:110px}
         <div class="fb" data-fb="mdef"></div>
       </div>
       <div class="q" id="q-msort">
-        <div class="qt"><span class="n">2</span>물질을 이루는 입자에 따라 분류하세요.</div>
+        <div class="qt"><span class="n">2</span>분자를 이루는 원자의 종류에 따라 분류하세요.</div>
         <div class="bank" data-bank></div>
         <div class="bins">
-          <div class="bin" data-zone="atom" data-multi><h4>원자로 이루어진 물질</h4><div class="in"></div></div>
-          <div class="bin" data-zone="mol" data-multi><h4>분자로 이루어진 물질</h4><div class="in"></div></div>
+          <div class="bin" data-zone="same" data-multi><h4>같은 종류의 원자로 이루어진 분자</h4><div class="in"></div></div>
+          <div class="bin" data-zone="diff" data-multi><h4>서로 다른 종류의 원자로 이루어진 분자</h4><div class="in"></div></div>
         </div>
         <div class="row"><button class="btn" data-check="msort">확인</button><button class="btn ghost small" data-hint="msort" hidden>힌트</button><span class="tries" data-tries="msort"></span></div>
         <div class="fb" data-fb="msort"></div>
@@ -1241,7 +1241,7 @@ const HINTS={
   hunt:"‘○주기 ○족’은 ○번째 가로줄과 ○번째 세로줄이 만나는 칸이에요. 위의 ‘2주기’, ‘17족’ 버튼으로 강조해 보세요.",
   fam:"1족(리튬, 나트륨, 칼륨)은 반응을 아주 잘하는 금속이고, 18족(헬륨, 네온, 아르곤)은 거의 반응하지 않는 기체예요.",
   rd4:"1족 원소는 물·산소와 잘 반응하고, 18족 원소는 거의 반응하지 않아요. 같은 원소를 두 번 고르지 않았는지 확인하세요.",
-  msort:"헬륨·네온처럼 원자 1개가 독립되어 있거나 구리·철처럼 원자가 줄지어 배열된 물질은 ‘원자로 이루어진 물질’이에요.",
+  msort:"분자식에 원소 기호가 한 종류만 있으면 같은 종류의 원자, 두 종류 이상이면 서로 다른 종류의 원자로 이루어진 분자예요. (예: O₂는 O만, H₂O는 H와 O)",
   iondef:"양이온은 (−)전하를 띠는 전자를 잃어서 (+)가 많아진 입자예요. 이온이 될 때 움직이는 것은 전자뿐이에요.",
   ntab:"원자핵의 전하량은 변하지 않아요. 전자 1개의 전하는 −1이므로 전자 총전하량 = −(전자 수), 전하량의 합 = 원자핵 전하량 + 전자 총전하량이에요.",
   inames:"양이온은 ‘원소 이름 + 이온’, 음이온은 ‘원소 이름 + 화 이온’(염소 → 염화 이온)이에요. OH⁻, NO₃⁻, CO₃²⁻, SO₄²⁻, MnO₄⁻는 고유한 이름이 있어요.",
@@ -1480,7 +1480,7 @@ function buildDnDs(){
   makeDnD("ptdef",$("#q-ptdef"),seeded(mk(["양성자 수","원자 번호","양성자 수","전자 수","중성자 수","질량"],"p"),seed+"a"),{a1:["p0"],a2:["p1"],a3:["p2"],a4:["p3"]});
   makeDnD("ptdef2",$("#q-ptdef2"),seeded(mk(["세로줄","18","화학적 성질","7","가로줄","8","원자 번호"],"s"),seed+"b"),{b1:["s0"],b2:["s1"],b3:["s2"],b4:["s3"]});
   makeDnD("fam",$("#q-fam"),seeded(mk(FAM.map(f=>f[0]),"f"),seed+"c"),{g1:["f0","f1","f2","f3"],g18:["f4","f5","f6","f7"]});
-  makeDnD("msort",$("#q-msort"),seeded(mk(["헬륨","네온","구리","철","물","산소","이산화 탄소","암모니아"],"m"),seed+"d"),{atom:["m0","m1","m2","m3"],mol:["m4","m5","m6","m7"]});
+  makeDnD("msort",$("#q-msort"),seeded(mk(["산소 O₂","질소 N₂","오존 O₃","수소 H₂","물 H₂O","이산화 탄소 CO₂","암모니아 NH₃","메테인 CH₄"],"m"),seed+"d"),{same:["m0","m1","m2","m3"],diff:["m4","m5","m6","m7"]});
   makeDnD("iondef",$("#q-iondef"),seeded(mk(["중성","전하","잃어","＞","얻어","＜","변하지 않는다","＝","변한다"],"i"),seed+"e"),{c1:["i0"],c2:["i1"],c3:["i2"],c4:["i3"],c5:["i4"],c6:["i5"],c7:["i6"]});
   makeDnD("s7def",$("#q-s7def"),seeded(mk(["양이온","음이온","이온화","분자","(−)극","(+)극","전류","원자"],"t"),seed+"f"),{d1:["t0"],d2:["t1"],d3:["t2"],d4:["t3"],d5:["t4"],d6:["t5"],d7:["t6"]});
   makeDnD("ifmove",$("#q-ifmove"),seeded(mk(["나트륨 이온 Na⁺","염화 이온 Cl⁻","양이온","음이온"],"v"),seed+"g"),{toPos:["v1","v3"],toNeg:["v0","v2"]});
@@ -1951,7 +1951,7 @@ function renderReport(){
   <tr><th>같은 족에서 찾는 까닭</th><td>${yes(S.solved.gsame)}</td></tr>
   <tr><th>적용할 원소와 이유</th><td>${+S.rd4.pick?`<b>${EL_NAMES[S.rd4.pick-1]}(${EL_SYMS[S.rd4.pick-1]})</b> `:""}${esc(S.rd4.why)}</td></tr></table>
   <h4>Step 5 · 원자와 분자</h4>
-  <table><tr><th>분자의 뜻 · 분류</th><td>${yes(S.solved.mdef)} · ${yes(S.solved.msort)} (시도 ${t("msort")})</td></tr>
+  <table><tr><th>분자의 뜻 · 원자 종류로 분류</th><td>${yes(S.solved.mdef)} · ${yes(S.solved.msort)} (시도 ${t("msort")})</td></tr>
   <tr><th>분자식 비교 (O₂/O₃ 등)</th><td>${yes(S.solved.pairs)} (시도 ${t("pairs")}) · 성질이 다른 까닭 ${yes(S.solved.pwhy)}</td></tr>
   <tr><th>분자 모형 키트</th><td>${KIT_T.filter(k=>S.kitDone[k[1]]).length}/4 ${yes(S.solved.kit)}</td></tr>
   <tr><th>R&amp;D 맞춤형 분자</th><td>핵심 성질: ${esc(S.rdm.prop)}<br>분자: ${esc(S.rdm.name)} ${rdmF?`<b>${fmtF(rdmF)}</b>`:""}<br>${esc(S.rdm.desc)}</td></tr></table>
@@ -2063,7 +2063,7 @@ function showAnswers(){
   <li>탐정: F · K · Ar · Mg · H</li>
   <li>1족: 은백색 금속, 무름, 물과 격렬히 반응(수소 발생), 산소와 잘 반응(기름에 보관) / 18족: 상온 기체, 반응 안 함, 네온사인, 전구·고문서 보관</li>
   <li>R&amp;D: 1족 원소는 물·다른 물질과 반응 ○, 18족은 ✕로 채점(수소는 1족 조사 대상에서 제외). 같은 족에서 찾는 까닭: 화학적 성질이 비슷해서</li>
-  <li>분자: (성질) / 원자로 이루어진 물질: 헬륨, 네온, 구리, 철 · 분자: 물, 산소, 이산화 탄소, 암모니아</li>
+  <li>분자: (성질) / 같은 종류의 원자로 이루어진 분자: 산소 O₂, 질소 N₂, 오존 O₃, 수소 H₂ · 서로 다른 종류의 원자로 이루어진 분자: 물 H₂O, 이산화 탄소 CO₂, 암모니아 NH₃, 메테인 CH₄</li>
   <li>분자식: O₂, O₃, H₂O, H₂O₂, CO, CO₂ / 성질이 다른 까닭: 원자의 수가 달라서 / 키트: H₂O(H2, O1), NH₃(N1, H3), CO₂(C1, O2), CH₄(C1, H4)</li>
   <li>이온 실험실 목표: H⁺(전자 0), Na⁺(10), Mg²⁺(10), O²⁻(10), Cl⁻(18)</li>
   <li>이온의 정의: (중성) (전하) / 양이온: 전자를 (잃어), 양성자 수 (＞) 전자 수 / 음이온: (얻어), (＜) / 원자핵 전하량은 (변하지 않는다)</li>
