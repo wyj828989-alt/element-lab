@@ -865,7 +865,7 @@ details.deep .shellrow svg{width:110px;height:110px}
         <div class="fb" data-fb="msort"></div>
       </div>
       <div class="q">
-        <div class="qt"><span class="n">3</span>원자의 종류는 같은데 성질은 다른 분자들 — 모형을 보고 분자식을 쓰세요.</div>
+        <div class="qt"><span class="n">3</span>원자의 종류는 같은데 성질은 다른 분자들 — 모형을 보고 분자식을 쓰세요. (숫자는 자동으로 아래 첨자가 돼요)</div>
         <div class="pairs" id="pairs"></div>
         <div class="row"><button class="btn" data-check="pairs">확인</button><span class="tries" data-tries="pairs"></span></div>
         <div class="fb" data-fb="pairs"></div>
@@ -962,7 +962,7 @@ details.deep .shellrow svg{width:110px;height:110px}
         <div class="pairlab" id="pairLab"></div>
       </div>
       <div class="q">
-        <div class="qt"><span class="n">2</span>이온 화합물의 화학식과 이름을 쓰세요. (화학식은 숫자를 그냥 쓰면 돼요. 예: MgCl2)</div>
+        <div class="qt"><span class="n">2</span>이온 화합물의 화학식과 이름을 쓰세요. (숫자를 그냥 치면 자동으로 아래 첨자가 돼요. 예: MgCl2 → MgCl₂)</div>
         <div class="tablewrap"><table class="ctab"><thead><tr><th>양이온</th><th>음이온</th><th>개수비 (양이온 : 음이온)</th><th>화학식</th><th>이름</th></tr></thead><tbody id="ctabBody"></tbody></table></div>
         <div class="row"><button class="btn" data-check="ctab">확인</button><button class="btn ghost small" data-hint="ctab" hidden>힌트</button><span class="tries" data-tries="ctab"></span></div>
         <div class="fb" data-fb="ctab"></div>
@@ -971,7 +971,7 @@ details.deep .shellrow svg{width:110px;height:110px}
         <div class="qt"><span class="n">R&amp;D 미션</span>우리 제품의 화합물이 물에 녹으면 어떤 이온이 생길까?</div>
         <div class="rd6">
           <label class="f">우리 제품의 화합물<select id="rd6-cp" data-bind="rd6.cp"></select></label>
-          <label class="f">화학식<input type="text" data-bind="rd6.formula" placeholder="예: KOH"></label>
+          <label class="f">화학식 (숫자는 자동으로 아래 첨자가 돼요)<input type="text" data-fx data-bind="rd6.formula" placeholder="예: KOH"></label>
           <label class="check full"><input type="checkbox" id="rd6-none"> 이 화합물은 분자로 이루어져 있어 물에 녹아도 이온이 생기지 않는다 (예: 설탕, 글리세린, 녹말)</label>
           <div class="ionpick" id="rd6Ions"><label class="f">양이온 (원소 기호)<input type="text" data-bind="rd6.cat" placeholder="예: K"></label><label class="f">전하<select data-bind="rd6.catc"><option value="">선택</option><option>+</option><option>2+</option><option>3+</option></select></label></div>
           <div class="ionpick" id="rd6Ions2"><label class="f">음이온 (원소 기호)<input type="text" data-bind="rd6.an" placeholder="예: OH"></label><label class="f">전하<select data-bind="rd6.anc"><option value="">선택</option><option>-</option><option>2-</option><option>3-</option></select></label></div>
@@ -1186,6 +1186,7 @@ const KIND_KO={metal:"금속",nonmetal:"비금속",metalloid:"준금속",unknown
 const SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","−":"⁻","-":"⁻"};
 const supStr = s => [...String(s)].map(c=>SUP[c]||c).join("");
 const subStr = s => String(s).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+const toSub = v => String(v||"").replace(/(?<=[A-Za-z)\]₀-₉])\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 const fmtF = f => esc(f).replace(/(\d+)/g,"<sub>$1</sub>");
 function chargeStr(q){if(!q)return "";const a=Math.abs(q);return (a>1?a:"")+(q>0?"+":"−");}
 
@@ -1305,13 +1306,15 @@ window.addEventListener("online",net);window.addEventListener("offline",net);net
 
 /* ---------- binding ---------- */
 function fillBinds(){$$("[data-bind]").forEach(el=>{const v=getP(el.dataset.bind);if(v!==undefined&&v!==null&&el.value!==String(v))el.value=v;});}
-document.addEventListener("input",e=>{const el=e.target.closest("[data-bind]");if(!el||el.tagName==="SELECT")return;setP(el.dataset.bind,el.value);
+document.addEventListener("input",e=>{const el=e.target.closest("[data-bind]");if(!el||el.tagName==="SELECT")return;
+  if(el.hasAttribute("data-fx")){const t=toSub(el.value);if(t!==el.value){const c=el.selectionStart;el.value=t;try{el.setSelectionRange(c,c);}catch(_){}}}
+  setP(el.dataset.bind,el.value);
   const b=el.dataset.bind;if(b.startsWith("rd6."))renderRd6Preview();if(b.startsWith("rdm."))renderKit("rdm");
   if(el.classList.contains("right")||el.classList.contains("wrong"))el.classList.remove("right","wrong");markDirty();});
 document.addEventListener("change",e=>{const el=e.target.closest("select[data-bind]");if(!el)return;const b=el.dataset.bind;setP(b,el.value);el.classList.remove("right","wrong");
   if(b==="rd4.z"){const g=+S.rd4.z?gp(+S.rd4.z).g:0;S.rd4.rows.forEach(r=>{if(r.z&&gp(+r.z).g!==g)r.z="";});delete S.solved.rd4;renderRd4();}
   else if(b.startsWith("rd4.rows")){renderRd4();}
-  else if(b==="rd6.cp"){const m=el.value.match(/\(([^()]*(?:\([^()]*\))?[^()]*)\)$/);if(m&&!S.rd6.formula){S.rd6.formula=m[1];fillBinds();}renderRd6Preview();}
+  else if(b==="rd6.cp"){const m=el.value.match(/\(([^()]*(?:\([^()]*\))?[^()]*)\)$/);if(m&&!S.rd6.formula){S.rd6.formula=toSub(m[1]);fillBinds();}renderRd6Preview();}
   else if(b.startsWith("rd6."))renderRd6Preview();
   else if(b.startsWith("cond.res"))renderCondRes();
   markDirty();});
@@ -1577,8 +1580,8 @@ function molSvg(atoms,scale=1,cx=60,cy=37){
     return `<circle cx="${(cx+x*scale).toFixed(1)}" cy="${(cy+y*scale).toFixed(1)}" r="${r}" fill="${st[0]}" stroke="#1a1433" stroke-opacity=".55" stroke-width="1.2"/><text x="${(cx+x*scale).toFixed(1)}" y="${(cy+y*scale+r*.36).toFixed(1)}" text-anchor="middle" style="font-family:var(--f-mono);font-weight:700;font-size:${(r*.95).toFixed(1)}px;fill:${st[2]}">${s}</text>`;}).join("");
 }
 function renderPairs(){
-  $("#pairs").innerHTML=PAIRS.map(pr=>`<div class="pair">${pr.map(([n,f,u])=>`<div class="mcell"><svg viewBox="0 0 120 74" aria-label="${esc(n)} 분자 모형">${molSvg(MOLG[f],1.25)}</svg><b>${esc(n)}</b><small>${esc(u)}</small><input type="text" data-bind="pairs.${f}" placeholder="분자식" aria-label="${esc(n)} 분자식" ${S.solved.pairs?"disabled":""}></div>`).join("")}</div>`).join("");
-  $$("#pairs input").forEach(el=>{el.value=getP(el.dataset.bind)||"";if(S.solved.pairs)el.classList.add("right");});
+  $("#pairs").innerHTML=PAIRS.map(pr=>`<div class="pair">${pr.map(([n,f,u])=>`<div class="mcell"><svg viewBox="0 0 120 74" aria-label="${esc(n)} 분자 모형">${molSvg(MOLG[f],1.25)}</svg><b>${esc(n)}</b><small>${esc(u)}</small><input type="text" data-fx data-bind="pairs.${f}" placeholder="분자식" aria-label="${esc(n)} 분자식" ${S.solved.pairs?"disabled":""}></div>`).join("")}</div>`).join("");
+  $$("#pairs input").forEach(el=>{el.value=toSub(getP(el.dataset.bind)||"");if(S.solved.pairs)el.classList.add("right");});
 }
 function kitObj(id){return id==="kit"?S.kit:S.rdm.c;}
 function kitFormula(c){return ["C","N","H","Cl","O"].filter(s=>c[s]>0).map(s=>s+(c[s]>1?c[s]:"")).join("");}
@@ -1682,7 +1685,7 @@ document.addEventListener("click",e=>{
 function renderCtab(){
   $("#ctabBody").innerHTML=CTAB.map(([c,a],i)=>`<tr data-ct="${i}"><td class="ion" style="color:var(--pos)">${c}</td><td class="ion" style="color:var(--neg)">${a}</td>
   <td><input class="n" type="number" min="1" inputmode="numeric" data-bind="ctab.r${i}.a" aria-label="양이온 수"> : <input class="n" type="number" min="1" inputmode="numeric" data-bind="ctab.r${i}.b" aria-label="음이온 수"></td>
-  <td><input class="fm" type="text" data-bind="ctab.r${i}.f" placeholder="화학식" aria-label="화학식"></td><td><input class="nm" type="text" data-bind="ctab.r${i}.n" placeholder="이름" aria-label="이름"></td></tr>`).join("");
+  <td><input class="fm" type="text" data-fx data-bind="ctab.r${i}.f" placeholder="화학식" aria-label="화학식"></td><td><input class="nm" type="text" data-bind="ctab.r${i}.n" placeholder="이름" aria-label="이름"></td></tr>`).join("");
   $$("#ctabBody input").forEach(el=>{el.value=getP(el.dataset.bind)||"";el.disabled=!!S.solved.ctab;});
   if(S.solved.ctab)$$("#ctabBody tr").forEach(r=>r.classList.add("right"));
 }
