@@ -671,6 +671,8 @@ details.deep .shellrow svg{width:110px;height:110px}
   .sheet-h{padding:20px 16px 4px 20px}
   .sheet-b{padding:10px 16px 24px 20px}
 }
+/* formula inputs: proportional font so subscripts sit snugly (H₂O, not H₂ O) */
+input[data-fx]{font-family:"Segoe UI","Noto Sans","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif!important;font-size:19px;font-weight:600;letter-spacing:0}
 
 </style>
 
@@ -1857,7 +1859,8 @@ const CHECK={
     return [ok,ok?`좋아요! ${g}족 원소 4가지를 조사했어요. 같은 족이라 성질이 비슷하다는 점을 대체 원소 결정에 활용하세요.`:m];},
   pairs(){const fs=PAIRS.flat().map(x=>x[1]);if(fs.some(f=>!String(S.pairs[f]||"").trim()))return [null,"6개의 분자식을 모두 쓰세요."];let ok=true;
     fs.forEach(f=>{const el=$(`[data-bind="pairs.${f}"]`);const good=norm(S.pairs[f])===f;el.classList.toggle("right",good);el.classList.toggle("wrong",!good);if(!good)ok=false;});
-    return [ok,ok?"정확해요! 같은 원자로 이루어져도 원자의 수가 다르면 전혀 다른 물질이에요.":"빨간 칸의 원자 개수(아래 작은 숫자)와 대·소문자를 확인하세요."];},
+    const zero=fs.some(f=>/0/.test(norm(S.pairs[f])));
+    return [ok,ok?"정확해요! 같은 원자로 이루어져도 원자의 수가 다르면 전혀 다른 물질이에요.":zero?"숫자 0(영)이 아니라 영문자 O(오)를 써야 해요. 예: H2O":"빨간 칸의 원자 개수(아래 작은 숫자)와 대·소문자를 확인하세요."];},
   kit(){const f=S.kitSel;const want=parseFormula(f);const c=S.kit;
     const ok=KIT_ATOMS.every(s=>(c[s]||0)===(want[s]||0));
     if(!ok)return [false,`목표 분자와 원자 수가 달라요. ${KIT_T.find(t=>t[1]===f)[0]} 분자 1개를 이루는 원자의 종류와 수를 다시 생각해 보세요.`];
@@ -1869,11 +1872,11 @@ const CHECK={
   inames(){let empty=0,right=0;const all=[...CAT_N.map((x,i)=>["c"+i,x]),...AN_N.map((x,i)=>["a"+i,x])];
     all.forEach(([k,[f,ok]])=>{const v=S.inames[k];const el=$(`[data-bind="inames.${k}"]`);if(!String(v||"").trim()){empty++;el.classList.remove("right","wrong");return;}const good=ok.map(nn).includes(nn(v));el.classList.toggle("right",good);el.classList.toggle("wrong",!good);if(good)right++;});
     if(empty===all.length)return [null,"이온의 이름을 쓰세요."];return [right===all.length,right===all.length?"20개 모두 정답! 이온 이름 규칙을 완벽하게 익혔어요.":`20개 중 ${right}개 정답${empty?`, ${empty}개는 비어 있어요`:""}. 빨간 칸을 고쳐 보세요.`];},
-  ctab(){let ok=true,empty=false,paren=false;CTAB.forEach(([c,a,rt,f,names],i)=>{const r=S.ctab["r"+i];if(!r.a||!r.b||!r.f||!r.n){empty=true;return;}
+  ctab(){let ok=true,empty=false,paren=false,zeroF=false;CTAB.forEach(([c,a,rt,f,names],i)=>{const r=S.ctab["r"+i];if(!r.a||!r.b||!r.f||!r.n){empty=true;return;}
       const A=+r.a,B=+r.b;const good=A===rt[0]&&B===rt[1]&&norm(r.f)===f&&names.map(nn).includes(nn(r.n));
-      if(norm(r.f)==="CuOH2")paren=true;const tr=$(`[data-ct="${i}"]`);tr.classList.toggle("right",good);tr.classList.toggle("wrong",!good);if(!good)ok=false;});
+      if(norm(r.f)==="CuOH2")paren=true;if(/0/.test(norm(r.f)))zeroF=true;const tr=$(`[data-ct="${i}"]`);tr.classList.toggle("right",good);tr.classList.toggle("wrong",!good);if(!good)ok=false;});
     if(empty)return [null,"5줄의 개수비, 화학식, 이름을 모두 쓰세요."];
-    return [ok,ok?"정확해요! 전하의 합이 0이 되는 개수비로 화학식을 쓰고, 음이온 → 양이온 순서로 읽었어요.":paren?"수산화 이온(OH⁻)처럼 다원자 이온이 2개 이상이면 괄호로 묶어요: Cu(OH)2":"빨간 줄을 확인하세요. 개수비는 가장 간단한 정수비, 이름은 음이온을 먼저 읽어요."];},
+    return [ok,ok?"정확해요! 전하의 합이 0이 되는 개수비로 화학식을 쓰고, 음이온 → 양이온 순서로 읽었어요.":zeroF?"숫자 0(영)이 아니라 영문자 O(오)를 써야 해요. 예: CaSO4":paren?"수산화 이온(OH⁻)처럼 다원자 이온이 2개 이상이면 괄호로 묶어요: Cu(OH)2":"빨간 줄을 확인하세요. 개수비는 가장 간단한 정수비, 이름은 음이온을 먼저 읽어요."];},
   rd6(){const r=S.rd6;if(!r.cp)return [null,"우리 제품의 화합물을 고르세요."];if(String(r.desc).trim().length<10)return [null,"분석 설명을 조금 더 자세히 써 주세요."];
     if(r.none)return [true,"좋아요! 분자로 이루어진 물질은 물에 녹아도 이온이 생기지 않아요. Step 7에서 전류가 흐르지 않는지 확인해 보세요."];
     if(!r.cat||!r.an||!r.catc||!r.anc)return [null,"양이온과 음이온, 각각의 전하를 모두 입력하세요."];
