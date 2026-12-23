@@ -624,6 +624,29 @@ table.pp .pitch{font-size:1.25em;font-weight:700;text-align:center;padding:4px 0
 .order{display:flex;gap:8px;flex-wrap:wrap}
 .order span{font-family:var(--f-mono);font-weight:700;border-radius:10px;padding:6px 12px;background:var(--accent-soft);color:var(--accent)}
 
+/* teacher: investment results */
+.modal-card.wide{max-width:min(1120px,96vw)}
+.aggdrop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.aggdrop.on{border-color:var(--gold);background:var(--accent-soft)}
+.aggdrop span{color:var(--muted);font-size:14px}
+.aggcard{background:#fffdf7;color:#1d222c;border:1px solid #e1d7c2;border-radius:12px;padding:14px}
+.agghead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.agghead b{font-family:var(--f-display);font-size:20px}
+.agghead span{font-size:13px;color:#655e52}
+.tt.agg{background:#fff;color:#1d222c}
+.tt.agg th{background:#1d222c;color:#f7f1e3;white-space:nowrap}
+.tt.agg td{vertical-align:middle;border-color:#e1d7c2}
+.tt.agg td.rk{font-family:var(--f-display);font-weight:900;font-size:18px;white-space:nowrap;text-align:center}
+.tt.agg tr.g1 td,.tt.agg td.g1{background:#fbf0cf}
+.tt.agg tr.g2 td,.tt.agg td.g2{background:#eef0f2}
+.tt.agg tr.g3 td,.tt.agg td.g3{background:#f6e6da}
+.tt.agg hr{border:0;border-top:1px dashed #c9bfa8;margin:4px 0}
+.aggbar{position:relative;height:26px;border-radius:999px;background:#f1ece0;overflow:hidden;min-width:150px}
+.aggbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#d4a944,#8f6418);border-radius:999px}
+.aggbar span{position:relative;display:block;text-align:center;line-height:26px;font-weight:700;font-size:13.5px;color:#1d222c}
+.aggq{border-top:1px dashed var(--line);padding:8px 0;font-size:14px}
+.aggq ul{margin:4px 0 0;padding-left:20px}
+
 /* report */
 #report h3{color:#7a5410}
 #report h4{color:#7a5410;border-bottom-color:#c79a3b}
@@ -1010,6 +1033,7 @@ table.pp .pitch{font-size:1.25em;font-weight:700;text-align:center;padding:4px 0
         <h3>투자 설명회 진행</h3>
         <p>모둠마다 <b>발표 3분 + 질의 1분</b>. 발표를 들으며 아래 심사표를 채우고, 내 투자금 <b>1,000만 원</b>을 다른 팀에 나눠 투자해요(우리 팀에는 투자할 수 없어요). 반 전체 투자 결과는 <b>패들렛 게시물의 반응(좋아요·별점)</b>으로 모아요.</p>
       </div>
+      <p class="note" style="margin:0">심사를 마치면 맨 아래 <b>‘결과지 PDF로 저장’</b>을 눌러 클래스룸에 제출해요. 결과지 PDF 안에 투자 결과가 함께 담겨서, 선생님이 반별 순위를 모을 수 있어요.</p>
       <div class="budget" id="budget"></div>
       <div class="tablewrap"><table class="inv" id="invT"></table></div>
       <div class="q">
@@ -1325,11 +1349,14 @@ function CTX(){
   return {labName:first(a.labName,b.labName,c.labName),area:first(a.area,b.area,c.area),ref:first(a.ref,b.ref,c.ref),
     els:first(a.els,b.els,c.els)||[],cps:first(a.cps,b.cps,c.cps)||[],own:a.own||"",team:first(a.team,b.team,c.team)};
 }
+function sameMe(who){if(!who)return true;const p=String(who).split("-"),i=S.info;return p[0]===String(i.cls)&&Number(p[1])===Number(i.num)&&p.slice(2).join("-").replace(/\s/g,"")===String(i.name).replace(/\s/g,"");}
 function applyDefaults(){
   const c=CTX(),a=S.src.l1||{},L=S.lab;
   if(!len(L.name))L.name=c.labName;if(!len(L.slogan))L.slogan=a.slogan||"";
   if(!len(L.area))L.area=c.area;if(!len(L.product))L.product=c.own;
-  if(!L.myRole&&a.myRole)L.myRole=a.myRole;
+  if(!L.myRole){  /* my own name in the team's role table wins; a teammate's own "나" choice is never copied */
+    const me=String(S.info.name||"").replace(/\s/g,""),ix=(a.roles||[]).findIndex(n=>me&&String(n||"").replace(/\s/g,"")===me);
+    if(ix>=0&&ROLES[ix])L.myRole=ROLES[ix][0];else if(a.myRole&&sameMe(a.who))L.myRole=a.myRole;}
   (a.roles||[]).forEach((nm,i)=>{if(L.roles[i]&&!len(L.roles[i].name)&&nm)L.roles[i].name=nm;});
   if(!S.info.team&&c.team)S.info.team=String(c.team);
   if(!len(S.prop.team))S.prop.team=L.name;if(!len(S.prop.product))S.prop.product=L.product;
@@ -2177,6 +2204,125 @@ document.addEventListener("click",e=>{
   if(a){const [n,d]=a.dataset.amt.split("|");const r=S.inv.t[n];const nv=(+r.m||0)+(+d)*100;if(nv<0)return;if(+d>0&&invTot()+100>BUDGET){toast("투자금 1,000만 원을 모두 썼어요");return;}r.m=nv;a.parentElement.querySelector("output").textContent=nv+"만";renderBudget();markDirty();}
 });
 
+/* ---------- demo-day results: carried inside each student's 결과지 PDF, totalled by the teacher ---------- */
+function b64enc(str){const u=new TextEncoder().encode(str);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);}
+function b64dec(b){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
+function invPayload(){
+  const i=S.info,P=S.prop;
+  return {v:1,kind:"ELAB4-INV",info:{grade:i.grade,cls:i.cls,num:i.num,name:String(i.name).trim(),team:i.team},
+    me:{team:clip(P.team||S.lab.name),product:clip(P.product||S.lab.product),pitch:String(P.pitch||"").trim()},
+    inv:{t:S.inv.t,bestT:S.inv.bestT,best:S.inv.best},at:S.savedAt,date:new Date().toISOString().slice(0,10)};
+}
+const AGG={recs:new Map(),files:0,bad:[],cls:"",sort:"inv",busy:false};
+const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+function loadJSZip(){return new Promise((res,rej)=>{if(window.JSZip)return res();const s=document.createElement("script");s.src=JSZIP_URL;s.onload=()=>window.JSZip?res():rej(new Error("zip"));s.onerror=()=>rej(new Error("zip"));document.head.appendChild(s);});}
+function aggFromJSON(d){
+  if(!d||typeof d!=="object")return null;
+  if(d.kind==="ELAB4-INV"&&d.info&&d.inv)return d;
+  if(labKind(d)===4&&d.info&&d.inv){const P=d.prop||{},L=d.lab||{};return {v:1,kind:"ELAB4-INV",info:d.info,me:{team:clip(P.team||L.name),product:clip(P.product||L.product),pitch:String(P.pitch||"").trim()},inv:d.inv,at:d.savedAt||""};}
+  return null;
+}
+function aggFromPDF(u8){
+  const txt=new TextDecoder("latin1").decode(u8),i=txt.lastIndexOf("ELAB4DATA:");if(i<0)return null;
+  const m=txt.slice(i+10,i+10+400000).match(/^[A-Za-z0-9+/=]+/);if(!m)return null;
+  try{return aggFromJSON(JSON.parse(b64dec(m[0])));}catch(e){return null;}
+}
+const recScore=r=>Object.values((r.inv&&r.inv.t)||{}).reduce((a,x)=>a+(+x.m||0)/100+(+x.a||0)+(+x.b||0)+(len(x.q)?1:0),0);
+function aggPut(r,ts){
+  const i=r.info||{};if(!i.cls||!i.num)return false;
+  const key=[String(i.cls),Number(i.num),String(i.name||"").replace(/\s/g,"")].join("|"),old=AGG.recs.get(key),sc=recScore(r);
+  if(!old||sc>old.sc||(sc===old.sc&&ts>=old.ts))AGG.recs.set(key,{r,ts:ts||0,sc});
+  return true;
+}
+async function aggAdd(files){
+  let ok=0;
+  for(const f of files){
+    const nm=f.name||"";
+    try{
+      if(/\.zip$/i.test(nm)){
+        await loadJSZip();const z=await window.JSZip.loadAsync(f);
+        for(const e of Object.values(z.files)){if(e.dir||!/\.(pdf|json)$/i.test(e.name))continue;AGG.files++;
+          let r=null;try{r=/\.pdf$/i.test(e.name)?aggFromPDF(await e.async("uint8array")):aggFromJSON(JSON.parse(await e.async("string")));}catch(err){}
+          if(r&&aggPut(r,e.date?e.date.getTime():0))ok++;else AGG.bad.push(e.name.split("/").pop());}
+      }else if(/\.pdf$/i.test(nm)){AGG.files++;const r=aggFromPDF(new Uint8Array(await f.arrayBuffer()));if(r&&aggPut(r,f.lastModified))ok++;else AGG.bad.push(nm);}
+      else{AGG.files++;let r=null;try{r=aggFromJSON(JSON.parse(await f.text()));}catch(err){}if(r&&aggPut(r,f.lastModified))ok++;else AGG.bad.push(nm);}
+    }catch(e){AGG.bad.push(nm+(/\.zip$/i.test(nm)?" (압축 파일을 열 수 없어요 · 인터넷 연결 확인)":""));}
+  }
+  return ok;
+}
+function aggClass(cls){
+  const recs=[...AGG.recs.values()].map(x=>x.r).filter(r=>String(r.info.cls)===String(cls));
+  const T={},team=n=>T[n]||(T[n]={n:+n,inv:0,investors:0,aSum:0,aN:0,bSum:0,bN:0,best:0,qs:[],why:[],names:{},prods:{},nms:{},members:[]});
+  const bump=(o,k)=>{if(k)o[k]=(o[k]||0)+1;};
+  recs.forEach(r=>{
+    const me=String(r.info.team||"");
+    if(me){const t=team(me);t.members.push(+r.info.num);bump(t.names,r.me&&r.me.team);bump(t.prods,r.me&&r.me.product);}
+    Object.entries((r.inv&&r.inv.t)||{}).forEach(([n,x])=>{
+      if(n===me||!x)return;const m=+x.m||0,a=+x.a||0,b=+x.b||0;if(!m&&!a&&!b&&!len(x.q)&&!len(x.nm))return;
+      const t=team(n);t.inv+=m;if(m>0)t.investors++;if(a>0){t.aSum+=a;t.aN++;}if(b>0){t.bSum+=b;t.bN++;}
+      if(len(x.q))t.qs.push([+r.info.num,String(x.q).trim()]);bump(t.nms,clip(x.nm));
+    });
+    const bt=String((r.inv&&r.inv.bestT)||"");if(bt&&bt!==me){const t=team(bt);t.best++;if(len(r.inv.best))t.why.push([+r.info.num,String(r.inv.best).trim()]);}
+  });
+  const top=o=>(Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||[""])[0];
+  const list=Object.values(T).map(t=>{const aAvg=t.aN?t.aSum/t.aN:0,bAvg=t.bN?t.bSum/t.bN:0;return Object.assign(t,{label:top(t.names)||top(t.nms),product:top(t.prods),aAvg,bAvg,star:aAvg&&bAvg?(aAvg+bAvg)/2:(aAvg||bAvg)});});
+  const key={inv:t=>[t.inv,t.star,t.best],star:t=>[t.star,t.inv,t.best],best:t=>[t.best,t.inv,t.star]}[AGG.sort]||(t=>[t.inv,t.star,t.best]);
+  list.sort((a,b)=>{const A=key(a),B=key(b);for(let i=0;i<3;i++)if(B[i]!==A[i])return B[i]-A[i];return a.n-b.n;});
+  list.forEach((t,i)=>{const p=list[i-1];t.rank=p&&key(p).every((v,j)=>Math.abs(v-key(t)[j])<1e-9)?p.rank:i+1;});
+  return {recs,list};
+}
+const f1=v=>v?v.toFixed(1):"–";
+function aggClassHtml(cls){
+  const {recs,list}=aggClass(cls);const max=Math.max(1,...list.map(t=>t.inv));
+  const nums=recs.map(r=>+r.info.num).sort((a,b)=>a-b);
+  const unspent=recs.map(r=>[+r.info.num,Object.values((r.inv&&r.inv.t)||{}).reduce((a,x)=>a+(+x.m||0),0)]).filter(x=>x[1]<BUDGET).sort((a,b)=>a[0]-b[0]);
+  const medal=r=>r===1?"g1":r===2?"g2":r===3?"g3":"";
+  const d=new Date(),date=`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`;
+  const sortTxt={inv:"투자 유치 금액 순",star:"별점 평균 순",best:"최고 지목 순"}[AGG.sort];
+  return `<div class="aggcard" id="aggCard"><div class="agghead"><b>${esc(cls)}반 투자 설명회 결과</b><span>${sortTxt} · 심사한 학생 ${recs.length}명 · ${date}</span></div>
+  <div class="tablewrap"><table class="tt agg"><tr><th>순위</th><th>모둠</th><th>팀명 · 제품</th><th style="min-width:170px">투자 유치</th><th>투자자</th><th>과학적 근거</th><th>실현 가능성</th><th>최고 지목</th></tr>
+  ${list.map(t=>`<tr class="${medal(t.rank)}"><td class="rk">${t.rank}위</td><td><b>${t.n}모둠</b></td><td>${t.label?`<b>${esc(t.label)}</b>`:'<span class="note">이름 없음</span>'}${t.product?`<br><small>${esc(t.product)}</small>`:""}</td>
+    <td><div class="aggbar"><i style="width:${t.inv/max*100}%"></i><span>${t.inv.toLocaleString("ko-KR")}만 원</span></div></td><td>${t.investors}명</td>
+    <td>★ ${f1(t.aAvg)} <small class="note">(${t.aN}명)</small></td><td>★ ${f1(t.bAvg)} <small class="note">(${t.bN}명)</small></td><td>${t.best}표</td></tr>`).join("")}
+  </table></div></div>
+  <p class="note" style="margin:0">심사한 학생 번호: ${nums.join(", ")||"-"}${unspent.length?` · 1,000만 원을 다 쓰지 않은 학생: ${unspent.map(x=>`${x[0]}번(${x[1]}만)`).join(", ")}`:" · 모두 1,000만 원을 다 썼어요"}</p>
+  <details class="ex"><summary>모둠별 투자자 질문과 ‘가장 투자하고 싶은 팀’ 이유 보기</summary>${list.map(t=>`<div class="aggq"><b>${t.n}모둠 ${esc(t.label||"")}</b>${t.qs.length?`<ul>${t.qs.sort((a,b)=>a[0]-b[0]).map(q=>`<li>${q[0]}번: ${disp(q[1])}</li>`).join("")}</ul>`:'<p class="note">질문 없음</p>'}${t.why.length?`<p class="note" style="margin:2px 0 0">최고 지목 이유</p><ul>${t.why.sort((a,b)=>a[0]-b[0]).map(q=>`<li>${q[0]}번: ${disp(q[1])}</li>`).join("")}</ul>`:""}</div>`).join("")}</details>`;
+}
+function aggAllHtml(classes){
+  const cellT=t=>t?`<b>${t.n}모둠</b> ${esc(t.label||"")}<br><small>${t.inv.toLocaleString("ko-KR")}만 원 · ★${f1(t.star)}</small>`:"–";
+  return `<div class="aggcard" id="aggCard"><div class="agghead"><b>반별 투자 설명회 1~3위</b><span>${{inv:"투자 유치 금액 순",star:"별점 평균 순",best:"최고 지목 순"}[AGG.sort]}</span></div>
+  <div class="tablewrap"><table class="tt agg"><tr><th>반</th><th>1위</th><th>2위</th><th>3위</th><th>심사한 학생</th></tr>
+  ${classes.map(c=>{const {recs,list}=aggClass(c);const byRank=r=>list.filter(t=>t.rank===r);const cell=r=>byRank(r).map(cellT).join("<hr>")||"–";
+    return `<tr><td class="rk">${esc(c)}반</td><td class="g1">${cell(1)}</td><td class="g2">${cell(2)}</td><td class="g3">${cell(3)}</td><td>${recs.length}명</td></tr>`;}).join("")}
+  </table></div></div>`;
+}
+function aggHtml(){
+  const classes=[...new Set([...AGG.recs.values()].map(x=>String(x.r.info.cls)))].sort((a,b)=>a-b);
+  const top=`<p class="note" style="margin:0">학생들이 클래스룸에 제출한 <b>결과지 PDF</b>(또는 기록 파일 .json, 여러 파일을 묶은 .zip)를 넣으면 반별 순위를 계산해요. 파일은 이 컴퓨터 안에서만 읽어요.</p>
+  <div class="aggdrop" id="aggDrop"><label class="btn">파일 고르기<input type="file" id="aggIn" multiple accept=".pdf,.json,.zip,application/pdf,application/json,application/zip" hidden></label><span>또는 파일을 여기로 끌어 놓기</span>${AGG.recs.size?`<button type="button" class="btn ghost small" id="aggReset">모두 지우기</button>`:""}</div>
+  <div class="fb ${AGG.bad.length?"hint":"ok"}" id="aggMsg">${AGG.busy?"파일을 읽는 중이에요…":AGG.files?`파일 ${AGG.files}개를 읽어 학생 ${AGG.recs.size}명의 심사를 모았어요.${AGG.bad.length?` 투자 결과가 없는 파일 ${AGG.bad.length}개: ${esc(AGG.bad.slice(0,6).join(", "))}${AGG.bad.length>6?" …":""} (예전 버전으로 만든 결과지이거나 다른 파일이에요)`:""}`:""}</div>`;
+  if(!classes.length)return top;
+  if(AGG.cls!=="all"&&!classes.includes(AGG.cls))AGG.cls=classes[0];
+  return top+`<div class="row" style="justify-content:space-between"><div class="ttabs">${classes.map(c=>`<button type="button" class="${AGG.cls===c?"on":""}" data-aggcls="${esc(c)}">${esc(c)}반</button>`).join("")}<button type="button" class="${AGG.cls==="all"?"on":""}" data-aggcls="all">전체 반 1~3위</button></div>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px;white-space:nowrap;flex:none">정렬<select id="aggSort" style="width:auto"><option value="inv" ${AGG.sort==="inv"?"selected":""}>투자 유치 금액</option><option value="star" ${AGG.sort==="star"?"selected":""}>별점 평균</option><option value="best" ${AGG.sort==="best"?"selected":""}>최고 지목</option></select></label></div>`
+  +(AGG.cls==="all"?aggAllHtml(classes):aggClassHtml(AGG.cls))
+  +`<div class="row"><button type="button" class="btn" id="aggPng">순위표 이미지 저장</button><button type="button" class="btn ghost" id="aggCsv">전체 반 결과 엑셀(CSV)로 받기</button></div>`;
+}
+function aggWire(){
+  const go=async files=>{if(!files.length)return;AGG.busy=true;showTeacher("agg");await aggAdd(files);AGG.busy=false;showTeacher("agg");};
+  const inp=$("#aggIn");if(inp)inp.addEventListener("change",e=>go([...e.target.files]));
+  const dz=$("#aggDrop");if(dz){dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("on");});dz.addEventListener("dragleave",()=>dz.classList.remove("on"));dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("on");go([...e.dataTransfer.files]);});}
+  const rs=$("#aggReset");if(rs)rs.addEventListener("click",()=>{AGG.recs.clear();AGG.files=0;AGG.bad=[];AGG.cls="";showTeacher("agg");});
+  const so=$("#aggSort");if(so)so.addEventListener("change",()=>{AGG.sort=so.value;showTeacher("agg");});
+  const png=$("#aggPng");if(png)png.addEventListener("click",async()=>{try{const c=await window.html2canvas($("#aggCard"),{scale:2,backgroundColor:"#ffffff"});const tag=AGG.cls==="all"?"all":"class"+String(AGG.cls).padStart(2,"0");c.toBlob(b=>offer(b,`ELEMENT-LAB-4_invest_${tag}.png`,c,t=>toast(t)),"image/png");}catch(e){toast("이미지를 만들지 못했어요(인터넷 연결 확인)");}});
+  const csv=$("#aggCsv");if(csv)csv.addEventListener("click",()=>{
+    const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const rows=[["반","순위","모둠","팀명","제품","투자 유치(만 원)","투자자 수","과학적 근거 평균","실현 가능성 평균","최고 지목(표)","투자자 질문"]];
+    [...new Set([...AGG.recs.values()].map(x=>String(x.r.info.cls)))].sort((a,b)=>a-b).forEach(c=>aggClass(c).list.forEach(t=>rows.push([c,t.rank,t.n,t.label,t.product,t.inv,t.investors,t.aN?t.aAvg.toFixed(2):"",t.bN?t.bAvg.toFixed(2):"",t.best,t.qs.map(x=>x[0]+"번: "+x[1]).join(" / ")])));
+    offer(new Blob(["\uFEFF"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}),"ELEMENT-LAB-4_invest_results.csv",null,t=>toast(t));
+  });
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-aggcls]");if(!b)return;AGG.cls=b.dataset.aggcls;showTeacher("agg");});
+
 /* ---------- progress + nav ---------- */
 function doneMap(){
   const P=S.prop,all=a=>a.every(k=>rbDone(k));
@@ -2273,6 +2419,7 @@ $("#pdfBtn").addEventListener("click",async()=>{
   try{
     msg("결과지를 만드는 중이에요…");const c=await snap();if(!window.jspdf)throw new Error("nolib");
     const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+    try{pdf.setProperties({title:"ELEMENT LAB 4 Report",subject:"ELEMENT LAB 4",creator:"ELEMENT LAB",keywords:"ELAB4DATA:"+b64enc(JSON.stringify(invPayload()))});}catch(e){}
     const pw=210,ph=297,m=8,iw=pw-2*m,pageHpx=Math.floor(c.width*(ph-2*m)/iw);
     for(let y=0,p=0;y<c.height;y+=pageHpx,p++){const h=Math.min(pageHpx,c.height-y);const part=document.createElement("canvas");part.width=c.width;part.height=h;part.getContext("2d").drawImage(c,0,y,c.width,h,0,0,c.width,h);if(p>0)pdf.addPage();pdf.addImage(part.toDataURL("image/jpeg",0.92),"JPEG",m,m,iw,h*iw/c.width);}
     await offer(pdf.output("blob"),fname("pdf"),c);
@@ -2308,7 +2455,7 @@ $("#resetBtn").addEventListener("click",askReset);
 $("#switchBtn").addEventListener("click",askReset);
 
 /* ---------- modal + teacher ---------- */
-function openModal(html){$("#modalCard").innerHTML=html;$("#modal").hidden=false;}
+function openModal(html){const c=$("#modalCard");c.className="modal-card";c.innerHTML=html;$("#modal").hidden=false;}
 function closeModal(){$("#modal").hidden=true;$("#modalCard").innerHTML="";}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.closest("[data-close]"))closeModal();});
 document.addEventListener("keydown",e=>{
@@ -2349,7 +2496,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-devdl]");i
   const m=k.match(/^elementlab-([1-4]):(.+)$/),p=m[2].split("-");const z=v=>String(v||"0").padStart(2,"0");offer(new Blob([raw],{type:"application/json"}),`ELEMENT-LAB-${m[1]}_${p[0]}-${z(p[1])}-${z(p[2])}.json`,null,t=>toast(t));});
 function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function showTeacher(tab){
-  const tabs=[["day","차시 운영"],["rub","평가 기준"],["ex","예시 제안서"],["ans","퀴즈 정답"],["run","발표 진행"],["dev","이 크롬북 기록"]];
+  const tabs=[["day","차시 운영"],["rub","평가 기준"],["ex","예시 제안서"],["ans","퀴즈 정답"],["run","발표 진행"],["agg","투자 결과"],["dev","이 크롬북 기록"]];
   let body="";
   if(tab==="day")body=`<table class="tt"><tr><th style="width:120px">차시</th><th>흐름 (45분)</th><th>지도 팁</th></tr>${TDAY.map((d,i)=>`<tr><td><b>${i+1}차시</b><br>${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td></tr>`).join("")}</table><p class="note">학생 기록은 각 크롬북에 저장돼요. 차시 끝마다 ‘기록 파일 백업’을 하게 하면 기기를 바꿔도 이어서 할 수 있어요. 제안서는 개인 PDF로, 발표 자료는 모둠 캔바로 받아요.</p>`;
   if(tab==="rub")body=`<table class="tt"><tr><th>평가 요소</th><th>상</th><th>중</th><th>하</th></tr>${RUBRIC.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</table><p class="note">결과지 맨 아래 ‘나의 활동 요약’은 학생 입력으로 자동 작성된 참고 문장이에요. 관찰 내용과 함께 확인해 주세요.</p>`;
@@ -2366,6 +2513,7 @@ ${[1,2,3,4,5,6,7].map(n=>`<b>Step ${n}</b>  ${disp(EXS["s"+n])}`).join("\n")}
 
 <b>한 줄 피치</b>  ${disp(EX.pitch)}</div><p class="note">과학 포인트: 칼륨 비누는 무른 액체 비누, 나트륨 비누는 단단한 고체 비누가 돼요(같은 1족). 비눗물에는 이온이 있어 간이 전기 전도계의 불이 켜져요.</p>`;
   if(tab==="ans")body=`<ol class="answers">${STEPK.map((k,n)=>`<li><b>Step ${n}</b> — ① ${disp(QZ[k][0].o[QZ[k][0].a])} ② ${disp(QZ[k][1].o[QZ[k][1].a])}</li>`).join("")}</ol><p class="note">퀴즈 보기 순서는 문항마다 섞여 보여요. 두 번 틀리면 해설이 힌트로 나타나요.</p>`;
+  if(tab==="agg")body=aggHtml();
   if(tab==="dev"){
     const rows=scanDevice(),ids=Object.keys(rows).sort((a,b)=>{const pa=a.split("-"),pb=b.split("-");return (+pa[1]-+pb[1])||(+pa[2]-+pb[2])||a.localeCompare(b);});
     const meK=[String(S.info.cls),Number(S.info.num),String(S.info.name).replace(/\s/g,"")].join("|");
@@ -2377,6 +2525,8 @@ ${[1,2,3,4,5,6,7].map(n=>`<b>Step ${n}</b>  ${disp(EXS["s"+n])}`).join("\n")}
   }
   if(tab==="run")body=`<p>발표 순서를 뽑고, 큰 화면에 무대 타이머를 띄워요. (발표 3분 → 질의응답 1분, 시간이 지나면 빨간색 + 알림음)</p><div class="order" id="orderBox">${ORDER.length?ORDER.map((n,j)=>`<span>${j+1}. ${n}모둠</span>`).join(""):'<span class="note" style="background:none;color:var(--muted)">아직 뽑지 않았어요</span>'}</div><div class="row"><button class="btn" id="drawOrder">발표 순서 뽑기</button><button class="btn navy" id="openStage">무대 타이머 열기</button></div><p class="note">무대 타이머: 스페이스 키 = 시작/일시정지, Esc = 닫기</p>`;
   openModal(`<h3 style="font-size:22px">교사용</h3><div class="ttabs">${tabs.map(([k,t])=>`<button type="button" class="${k===tab?"on":""}" data-ttab="${k}">${t}</button>`).join("")}</div>${body}<button class="btn ghost" data-close>닫기</button>`);
+  $("#modalCard").classList.toggle("wide",tab==="agg");
+  if(tab==="agg")aggWire();
   if(tab==="dev"){const q=$("#devQ");q.addEventListener("input",()=>{const v=q.value.replace(/\s/g,"");$$("#devT tr[data-dev]").forEach(tr=>{tr.hidden=!!v&&!tr.dataset.dev.replace(/\s/g,"").includes(v);});});}
   if(tab==="run"){$("#drawOrder").addEventListener("click",()=>{ORDER=shuffled([1,2,3,4,5,6,7,8]);showTeacher("run");});$("#openStage").addEventListener("click",openStage);}
 }
